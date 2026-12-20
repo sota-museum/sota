@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 230" fill="none" stroke="#957036" stroke-width=".85">
+<defs>
+  <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 3 3 0" stroke-width=".6"/></pattern>
+  <pattern id="windows" width="41" height="100" patternUnits="userSpaceOnUse" y="149">
+    <path d="M0 0v95M4 0v95M37 0v95M8 69V22a12 12 0 0 1 24 0v47zm3-3V23a9 9 0 0 1 18 0v43zM7 23h27M20 14v52M8 43h24M7 72h27M6 76h29M14 14l12 8m-12 0 12-8" />
+    <path d="M11 24h18v42H11z" fill="url(#hatch)"/>
+  </pattern>
+  <pattern id="column" width="32" height="120" patternUnits="userSpaceOnUse" y="119">
+    <path d="M3 2h26v3H3zM6 5l4 7-2 94h16l-2-94 4-7M8 10h16M8 13h16M10 106l2-92m1 92 1-92m2 92V14m3 92-1-92m4 92-2-92M6 108h20v4H6zM4 113h24v4H4z"/>
+    <path fill="url(#hatch)" d="M26 8h6v102h-5zM0 7h5v103H0z"/>
+  </pattern>
+  <pattern id="dentil" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 0v4h4V0"/></pattern>
+</defs>
+<path d="M-2 138h983v93H-2z" fill="url(#windows)"/>
+<path d="M0 130h990m-990 3h990m-990 5h990m-990 6h990m-990 4h990M0 219h990M0 224h990"/>
+<path d="M0 138h990v6H0z" fill="url(#dentil)"/>
+<g transform="translate(320 0)">
+<path d="M-109 126v-20h4C-104 48-54 25-16 21v-8h32v8c38 4 88 27 89 85h4v20" fill="#f7f4ec"/>
+<path d="M0 1v12M-20 13l20-6 20 6zM-13 13v8m5-8v8m5-8v8m6-8v8m5-8v8m5-8v8M-103 91h206m-207 3h208m-209 6h210m-209 4h208M-105 95h210v5h-210z" fill="url(#dentil)"/>
+<g id="rib">
+<path d="M0 21Q-88 27-101 91M0 21Q-80 27-94 91M0 21Q-70 24-84 91M0 21Q-66 24-81 91M0 21Q-56 24-68 91M0 21Q-52 24-64 91M0 21Q-41 22-47 91M0 21Q-38 22-44 91M0 21Q-20 21-25 91M0 21Q-17 21-22 91M0 21V91"/>
+</g>
+<use href="#rib" transform="scale(-1 1)"/>
+<path d="M-106 88h212M-99 78h198M-90 61H90M-72 44H72M-52 31H52M-27 24h54"/>
+</g>
+<path fill="#f7f4ec" d="M182 106 320 66l138 40h-8v125H190V106z"/>
+<path d="M182 108h276L320 70zM206 102h228L320 74zM190 111h260v6H190zM185 119h270" fill="url(#dentil)"/>
+<path d="M192 119h256v113H192z" fill="url(#column)"/>
+<path d="M0 130 192 105M448 105l231 25M0 127l192-25M448 102l231 25"/>
+</svg>
