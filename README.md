@@ -56,9 +56,11 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 ```bash
 cd web
 npm install
-cp .env.example .env   # điền NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY và NEXT_PUBLIC_API_URL
-npm run dev -- --port 3001
+cp .env.example .env.local   # điền NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_API_URL
+npx next dev -p 3001         # cổng 3000 dành cho backend Express (sota-backend)
 ```
+
+Kiểm tra trước khi tạo PR: `npm run lint`, `npm run test:coverage`, `npm run build`, `npm run e2e` (Playwright tự chạy web ở cổng 3001).
 
 ## Cấu trúc thư mục
 
@@ -66,15 +68,16 @@ npm run dev -- --port 3001
 sota/
 ├── docs/                   # Tài liệu nhóm (kế hoạch, phân công, nhật ký)
 └── web/                    # Frontend Next.js (chạy mọi lệnh npm trong thư mục này)
+    ├── e2e/                # Kiểm thử Playwright
     └── src/
         ├── app/            # Route Next.js (App Router)
-        ├── components/ui/  # Component shadcn/ui
-        └── lib/
-            ├── supabase/   # Client kết nối Supabase (browser + server)
-            └── stripe.ts   # Client Stripe phía server
+        ├── components/     # auth, booking, home, museum, shop, site
+        ├── lib/            # Dữ liệu bảo tàng, giỏ hàng, client API, supabase/
+        ├── tests/          # Kiểm thử Vitest
+        └── proxy.ts        # Làm mới phiên Supabase trước mỗi request
 ```
 
-Backend Express sẽ nằm ở `api/` cạnh `web/`.
+Backend Express (Drizzle + Supabase) nằm ở repo riêng `sota-backend`.
 
 Quy ước cấu trúc thư mục & tài liệu chi tiết hơn (mỗi thư mục con cần README riêng khi thêm module): xem `CONTRIBUTING.md`.
 

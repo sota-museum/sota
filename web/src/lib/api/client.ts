@@ -8,7 +8,7 @@ async function getToken(): Promise<string | null> {
   return data.session?.access_token ?? null
 }
 
-async function request<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init.headers as Record<string, string>),
@@ -46,10 +46,10 @@ export class ApiClientError extends Error {
 type PaginationParams = { limit?: number; offset?: number }
 
 function paginationQuery(params?: PaginationParams): string {
-  const query = new URLSearchParams()
-  if (params?.limit) query.set("limit", String(params.limit))
-  if (params?.offset) query.set("offset", String(params.offset))
-  return query.size ? `?${query}` : ""
+  const q = new URLSearchParams()
+  if (params?.limit) q.set("limit", String(params.limit))
+  if (params?.offset) q.set("offset", String(params.offset))
+  return q.size ? `?${q}` : ""
 }
 
 // ── Public catalog ────────────────────────────────────────────────────────────
@@ -154,6 +154,19 @@ export const api = {
         },
         true
       ),
+    startVnpay: (
+      cartId: string,
+      shipping: import("./types").CheckoutRequest,
+      expectedTotal: string
+    ) =>
+      request<ApiResponse<{ order_id: string; payment_url: string }>>(
+        `/carts/${cartId}/vnpay-checkout`,
+        {
+          method: "POST",
+          body: JSON.stringify({ ...shipping, expected_total: expectedTotal }),
+        },
+        true
+      ),
   },
 
   ticketOrders: {
@@ -183,14 +196,14 @@ export const api = {
   },
 
   shopOrders: {
+    vnpayLink: (orderId: string) =>
+      request<ApiResponse<{ payment_url: string }>>(`/shop-orders/${orderId}/vnpay-link`, {}, true),
     list: (params?: PaginationParams) =>
       request<PaginatedResponse<import("./types").ShopOrder>>(
         `/shop-orders${paginationQuery(params)}`,
         {},
         true
       ),
-    vnpayLink: (orderId: string) =>
-      request<ApiResponse<{ payment_url: string }>>(`/shop-orders/${orderId}/vnpay-link`, {}, true),
     get: (id: string) =>
       request<
         ApiResponse<{

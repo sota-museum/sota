@@ -10,11 +10,26 @@ afterEach(() => {
 })
 
 describe("SEO routes: robots, sitemap, and product metadata", () => {
-  it("generates robots.txt disallowing admin and auth callbacks", () => {
+  it("generates robots.txt disallowing admin, auth callbacks and private visitor pages", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sota.example.com/")
     const result = robots()
     expect(result.sitemap).toBe("https://sota.example.com/sitemap.xml")
-    expect(result.rules).toEqual([{ userAgent: "*", allow: "/", disallow: ["/admin", "/auth/"] }])
+    expect(result.rules).toEqual([
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: [
+          "/admin",
+          "/auth/",
+          "/tai-khoan",
+          "/gio-hang",
+          "/dang-nhap",
+          "/dang-ky",
+          "/quen-mat-khau",
+          "/dat-lai-mat-khau",
+        ],
+      },
+    ])
   })
 
   it("generates sitemap including all 6 museums, 3D tours, and static products", () => {
@@ -36,10 +51,8 @@ describe("SEO routes: robots, sitemap, and product metadata", () => {
   })
 
   it("generates dynamic OpenGraph metadata and static params for products", async () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sota.example.com")
     const sample = products[0]
     const staticMeta = await generateMetadata({ params: Promise.resolve({ slug: sample.slug }) })
-    expect(staticMeta.metadataBase).toEqual(new URL("https://sota.example.com"))
     expect(staticMeta.title).toBe(sample.name)
     expect(staticMeta.openGraph?.title).toBe(sample.name)
 

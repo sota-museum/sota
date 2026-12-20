@@ -1,18 +1,18 @@
 import { productBySlug, products } from "@/lib/mock-data"
+import { isLiveProduct } from "@/lib/shop-price"
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { ProductDetailView } from "./product-detail-view"
 
-type ProductPageProps = { params: Promise<{ slug: string }> }
-
-function findProduct(slug: string) {
-  return productBySlug(slug) ?? products.find((product) => product.id === slug)
-}
-
-export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
   const { slug } = await params
-  const product = findProduct(slug)
-  if (!product) {
+  const match = productBySlug(slug) || products.find((p) => p.id === slug)
+  if (!match) {
     return {
       title: "Chi tiết vật phẩm lưu niệm",
       description:
@@ -20,13 +20,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     }
   }
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sota-museum.vercel.app"),
-    title: product.name,
-    description: product.description,
+    title: match.name,
+    description: match.description,
     openGraph: {
-      title: product.name,
-      description: product.description,
-      images: product.image ? [{ url: product.image, alt: product.name }] : undefined,
+      title: match.name,
+      description: match.description,
+      images: match.image ? [{ url: match.image, alt: match.name }] : undefined,
     },
   }
 }
@@ -35,17 +34,20 @@ export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }))
 }
 
-async function ProductFromParams({ params }: ProductPageProps) {
+async function ProductFromParams({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  return <ProductDetailView slug={slug} initialProduct={findProduct(slug) ?? null} />
+  const initial = productBySlug(slug) || products.find((p) => p.id === slug) || null
+  // sample slugs are known at build time and live ids are UUIDs; anything else is a real 404
+  if (!initial && !isLiveProduct(slug)) notFound()
+  return <ProductDetailView slug={slug} initialProduct={initial} />
 }
 
-export default function ProductDetailPage({ params }: ProductPageProps) {
+export default function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-5 py-24 text-center">
-          <p className="font-heading text-2xl text-stone-400">Đang tải chi tiết vật phẩm...</p>
+          <p className="font-heading text-2xl text-stone-400">Đang tải chi tiết vật phẩm…</p>
         </div>
       }
     >

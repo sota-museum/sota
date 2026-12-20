@@ -54,21 +54,16 @@ vi.mock("@/lib/supabase/client", () => ({
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
-  process.env.NEXT_PUBLIC_SUPABASE_URL = undefined
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = undefined
+  Reflect.deleteProperty(process.env, "NEXT_PUBLIC_SUPABASE_URL")
+  Reflect.deleteProperty(process.env, "NEXT_PUBLIC_SUPABASE_ANON_KEY")
   window.history.replaceState({}, "", "/")
 })
 
 describe("AuthShowcase", () => {
-  it("renders the selected exhibition and the membership card preview", () => {
-    render(<AuthShowcase mode="register" previewName="Nguyễn An" previewEmail="an@example.com" />)
-    expect(screen.getByRole("button", { name: /Lịch sử Tự nhiên/i })).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    )
-    expect(screen.getByText("Nguyễn An")).toBeInTheDocument()
-    expect(screen.getByText("an@example.com")).toBeInTheDocument()
-    expect(screen.getByText("NEW FOLIO")).toBeInTheDocument()
+  it("renders the museum photograph beside the account form", () => {
+    render(<AuthShowcase />)
+    expect(screen.getByRole("img", { name: /Sân trong Kogod/i })).toBeInTheDocument()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 })
 
@@ -202,7 +197,7 @@ describe("Password recovery pages", () => {
     fireEvent.submit(screen.getByRole("button", { name: /Lưu mật khẩu mới/i }).closest("form")!)
 
     await waitFor(() => {
-      expect(pushMock).toHaveBeenCalledWith("/dang-nhap")
+      expect(pushMock).toHaveBeenCalledWith("/tai-khoan?reset=1")
     })
   })
 

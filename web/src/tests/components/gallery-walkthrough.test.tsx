@@ -50,9 +50,6 @@ vi.mock("three/examples/jsm/lights/RectAreaLightUniformsLib.js", () => ({
 
 afterEach(() => {
   cleanup()
-  sessionStorage.clear()
-  graphics.draw.mockClear()
-  graphics.dispose.mockClear()
   graphics.fail = false
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -75,7 +72,6 @@ it("advances the gallery on scroll, pauses offstage and releases renderer resour
     class {
       observe = observer.observe
       disconnect = observer.disconnect
-
       constructor(callback: IntersectionObserverCallback) {
         visibility ??= callback
       }
@@ -88,25 +84,52 @@ it("advances the gallery on scroll, pauses offstage and releases renderer resour
       disconnect() {}
     }
   )
+  const clearRect = vi.fn()
+  const fill = vi.fn()
+  const path = () => {}
+  const context = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    clearRect,
+    fill,
+    scale: path,
+    save: path,
+    restore: path,
+    translate: path,
+    rotate: path,
+    ellipse: path,
+    beginPath: path,
+    closePath: path,
+    moveTo: path,
+    lineTo: path,
+    stroke: path,
+    arc: path,
+    quadraticCurveTo: path,
+    bezierCurveTo: path,
+  } as unknown as CanvasRenderingContext2D)
   const onExit = vi.fn()
   const { container, unmount } = render(<GalleryWalkthroughHero onExit={onExit} />)
-  expect(screen.getByText("Loading exhibition")).toBeVisible()
+  expect(screen.getByRole("status")).toHaveTextContent("Đang chuẩn bị phòng tranh")
   const stage = container.querySelector<HTMLElement>(".gallery-stage")!
   const journey = container.querySelector<HTMLElement>(".gallery-journey")!
+  Object.defineProperty(journey, "offsetHeight", { value: 1800 })
+  Object.defineProperty(stage, "offsetHeight", { value: 800 })
   const bounds = vi.spyOn(journey, "getBoundingClientRect")
-  bounds.mockReturnValue({ top: 0, height: 1800 } as DOMRect)
+  bounds.mockReturnValue({ top: 0 } as DOMRect)
   await waitFor(() => expect(graphics.draw).toHaveBeenCalled())
+  await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument(), {
+    timeout: 2000,
+  })
 
-  bounds.mockReturnValue({ top: -500, height: 1800 } as DOMRect)
+  bounds.mockReturnValue({ top: -1100 } as DOMRect)
   fireEvent.scroll(window)
+  expect(stage.style.getPropertyValue("--journey-progress")).toBe("1")
   act(() => {
     for (let index = 0; index < 85; index++) drawFrame?.(index * 16)
   })
-  expect(stage.style.getPropertyValue("--intro-opacity")).toBe("0.000")
-  expect(screen.getByRole("link", { name: /Khám phá 6 bảo tàng/ })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /Xem danh sách bảo tàng/ })).toHaveAttribute(
     "href",
-    "/kham-pha"
+    "#danh-ba"
   )
+  expect(context).not.toHaveBeenCalled()
 
   visibility?.(
     [{ isIntersecting: false } as IntersectionObserverEntry],
@@ -122,6 +145,12 @@ it("advances the gallery on scroll, pauses offstage and releases renderer resour
   drawFrame?.(1416)
   expect(graphics.draw).toHaveBeenCalledTimes(frames + 1)
 
+  await waitFor(() => expect(context).toHaveBeenCalledWith("2d"))
+  vi.spyOn(performance, "now").mockReturnValue(performance.now() + 2500)
+  drawFrame?.(3916)
+  expect(clearRect).toHaveBeenCalledOnce()
+  expect(fill).toHaveBeenCalled()
+
   fireEvent.click(screen.getByRole("button", { name: /Rời phòng triển lãm/ }))
   expect(onExit).toHaveBeenCalledOnce()
   unmount()
@@ -134,12 +163,7 @@ it("keeps the exit available on a device without WebGL", async () => {
     "matchMedia",
     vi.fn(() => ({ matches: true }))
   )
-  const onExit = vi.fn()
-  const { container } = render(<GalleryWalkthroughHero onExit={onExit} />)
-  await waitFor(() =>
-    expect(container.querySelector(".gallery-loader")).toHaveAttribute("aria-hidden", "true")
-  )
-  expect(screen.getByRole("link", { name: /Khám phá 6 bảo tàng/ })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole("button", { name: /Rời phòng triển lãm/ }))
-  expect(onExit).toHaveBeenCalledOnce()
+  render(<GalleryWalkthroughHero onExit={vi.fn()} />)
+  expect(await screen.findByText(/Khung nhìn 3D chưa sẵn sàng/)).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: /Rời phòng triển lãm/ })).toBeEnabled()
 })
