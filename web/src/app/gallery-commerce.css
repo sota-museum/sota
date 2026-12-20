@@ -14,7 +14,7 @@
 #main-content {
   min-width: 0;
 }
-body:not(:has(.sota-header)) #main-content {
+body:not(:has(.sota-header, [data-admin-layout])) #main-content {
   padding-top: 112px;
 }
 body:has(.sota-header) {
