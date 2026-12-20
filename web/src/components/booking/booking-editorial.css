@@ -7,12 +7,12 @@
   padding-inline: var(--sota-gutter);
 }
 .sota-bk-root {
-  background: #f8f0e7;
+  background: var(--sota-cream);
 }
 .sota-bk-hero {
   padding-block: clamp(1.45rem, 3vw, 3rem);
-  background: #4b252e;
-  color: #fff2e5;
+  background: var(--sota-chrome);
+  color: var(--sota-cream);
 }
 .sota-bk-hero-grid {
   display: grid;
@@ -23,6 +23,7 @@
 .sota-bk-hero-window {
   position: relative;
   aspect-ratio: 2.8;
+  border-radius: 60px 60px 0 0;
   background: #714d46;
   overflow: hidden;
 }
@@ -36,20 +37,20 @@
 }
 .sota-bk-title em {
   font-weight: inherit;
-  color: #ffdbc7;
+  color: #edcb7e;
 }
 .sota-bk-lead {
   font-size: 1.0625rem;
   line-height: 1.5;
   margin-top: .7rem;
-  color: #f2dad1;
+  color: #d5dce4;
 }
 /* ── Editorial Step Progress Rail ────────────────────────────────────────── */
 .sota-bk-rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--sota-line);
-  background: #eee0d5;
+  background: var(--sota-surface);
 }
 
 .sota-bk-rail-item {
@@ -59,7 +60,7 @@
   align-items: flex-start;
   gap: 0.25rem;
   padding: 0.9rem 0.75rem;
-  border-right: 1px solid #d8c3b9;
+  border-right: 1px solid var(--sota-line);
   text-align: left;
   background: transparent;
   transition: background-color 0.15s;
@@ -87,11 +88,11 @@
 }
 
 .sota-bk-rail-item[data-clickable="true"]:hover {
-  background: #e8d3c9;
+  background: var(--sota-surface);
 }
 
 .sota-bk-rail-item[data-active="true"] {
-  background: #fff8ef;
+  background: var(--sota-cream);
 }
 
 .sota-bk-rail-item[data-active="true"]::after {
@@ -120,8 +121,8 @@
 }
 
 .sota-bk-rail-item[data-done="true"] .sota-bk-rail-num {
-  background: #59303c;
-  border-color: #59303c;
+  background: var(--sota-chrome);
+  border-color: var(--sota-chrome);
   color: #ffffff;
 }
 
@@ -373,7 +374,7 @@
   }
 }
 .sota-pass {
-  border: 1px solid #c8aea2;
+  border: 1px solid var(--sota-line);
   border-radius: 2px;
   background: #fff9ef;
   color: var(--sota-ink);
@@ -384,7 +385,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background: #482b3e;
+  background: var(--sota-chrome);
   color: #ffffff;
   padding: 0.75rem 1.15rem;
   font-size: 0.8rem;
@@ -414,7 +415,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #f8f0e7;
+  background: var(--sota-cream);
   border: 1px solid #a58789;
 }
 
@@ -518,9 +519,9 @@
     position: sticky;
     z-index: 3;
     bottom: 0;
-    background: #f8f0e7;
+    background: var(--sota-cream);
     padding-block: .7rem max(.7rem, env(safe-area-inset-bottom));
-    border-top-color: #c8aea2;
+    border-top-color: var(--sota-line);
   }
   .sota-bk-museum-actions .sota-bk-btn-primary {
     width: 100%;

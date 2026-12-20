@@ -4,7 +4,7 @@ import { type MuseumSlug, museumAccents, museumBySlug } from "@/lib/discovery"
 import { ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { type CSSProperties, useState } from "react"
+import { type CSSProperties, useRef, useState } from "react"
 import "./exhibition-panels.css"
 
 type Exhibition = {
@@ -65,51 +65,97 @@ const exhibitions: Exhibition[] = [
 
 /** Six panels side by side; the one you point at opens. On phones they become a swipeable row. */
 export function ExhibitionPanels() {
+  const rail = useRef<HTMLUListElement>(null)
+  const [position, setPosition] = useState(0)
+  function go(index: number) {
+    const list = rail.current
+    if (!list) return
+    const item = list.children[index] as HTMLElement
+    if (!item) return
+    list.scrollTo({
+      left: item.offsetLeft - (list.children[0] as HTMLElement).offsetLeft,
+      behavior:
+        document.documentElement.hasAttribute("data-sota-still") ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+    })
+  }
   const [active, setActive] = useState(0)
 
   return (
-    <ul className="sota-panels" data-reveal>
-      {exhibitions.map((item, index) => {
-        const museum = museumBySlug(item.museum)
-        return (
-          <li
-            key={item.title}
-            className="sota-panel"
-            data-active={index === active || undefined}
-            style={{ "--accent": museumAccents[item.museum].accent } as CSSProperties}
-            onPointerEnter={(event) => {
-              if (event.pointerType === "mouse") setActive(index)
-            }}
-          >
-            <Link
-              href={`${museum.detail}#${item.anchor}`}
-              className="sota-panel__link"
-              onFocus={() => setActive(index)}
+    <>
+      <ul
+        className="sota-panels"
+        ref={rail}
+        onScroll={(event) => {
+          const list = event.currentTarget
+          const step =
+            (list.children[1] as HTMLElement).offsetLeft -
+            (list.children[0] as HTMLElement).offsetLeft
+          if (step)
+            setPosition(
+              Math.max(0, Math.min(exhibitions.length - 1, Math.round(list.scrollLeft / step)))
+            )
+        }}
+      >
+        {exhibitions.map((item, index) => {
+          const museum = museumBySlug(item.museum)
+          return (
+            <li
+              key={item.title}
+              className="sota-panel"
+              data-active={index === active || undefined}
+              style={{ "--accent": museumAccents[item.museum].accent } as CSSProperties}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setActive(index)
+              }}
             >
-              <span className="sota-panel__photo">
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  sizes="(min-width: 960px) 44vw, 82vw"
-                  style={{ objectPosition: item.focus }}
-                />
-              </span>
-              <span className="sota-panel__spine" aria-hidden="true">
-                {museum.name}
-              </span>
-              <span className="sota-panel__copy">
-                <span className="sota-panel__museum">{museum.name}</span>
-                <span className="sota-panel__title">{item.title}</span>
-                <span className="sota-panel__text">{item.text}</span>
-                <span className="sota-panel__cta">
-                  Xem triển lãm <ArrowUpRight size={17} aria-hidden="true" />
+              <Link
+                href={`${museum.detail}#${item.anchor}`}
+                className="sota-panel__link"
+                onFocus={() => setActive(index)}
+              >
+                <span className="sota-panel__photo">
+                  <Image
+                    src={item.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 960px) 44vw, 82vw"
+                    style={{ objectPosition: item.focus }}
+                  />
                 </span>
-              </span>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
+                <span className="sota-panel__spine" aria-hidden="true">
+                  {museum.name}
+                </span>
+                <span className="sota-panel__copy">
+                  <span className="sota-panel__museum">{museum.name}</span>
+                  <span className="sota-panel__title">{item.title}</span>
+                  <span className="sota-panel__text">{item.text}</span>
+                  <span className="sota-panel__cta">
+                    Xem triển lãm <ArrowUpRight size={17} aria-hidden="true" />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="exhibition-steps">
+        <button disabled={!position} onClick={() => go(position - 1)} aria-label="Triển lãm trước">
+          ←
+        </button>
+        <span aria-live="polite">
+          {position + 1} / {exhibitions.length}
+        </span>
+        <button
+          disabled={position === exhibitions.length - 1}
+          onClick={() => go(position + 1)}
+          aria-label="Triển lãm tiếp theo"
+        >
+          →
+        </button>
+      </div>
+    </>
   )
 }

@@ -34,12 +34,25 @@ const PIN_QUERY =
 function subscribePin(onChange: () => void) {
   const query = window.matchMedia?.(PIN_QUERY)
   query?.addEventListener?.("change", onChange)
-  return () => query?.removeEventListener?.("change", onChange)
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-sota-still"],
+  })
+  return () => {
+    observer.disconnect()
+    query?.removeEventListener?.("change", onChange)
+  }
 }
-const canPin = () => Boolean(window.matchMedia?.(PIN_QUERY).matches)
+const canPin = () =>
+  Boolean(window.matchMedia?.(PIN_QUERY).matches) &&
+  !document.documentElement.hasAttribute("data-sota-still")
 
 function scrollBehavior(): ScrollBehavior {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+  return document.documentElement.hasAttribute("data-sota-still") ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth"
 }
 
 /**
@@ -55,7 +68,9 @@ export function EarthTimeline() {
   const [edges, setEdges] = useState({ start: true, end: false })
   const [era, setEra] = useState<TimelineEra>(entries[0].era)
   const [travel, setTravel] = useState(0)
-  const pinned = useSyncExternalStore(subscribePin, canPin, () => false)
+  const available = useSyncExternalStore(subscribePin, canPin, () => false)
+  const [guided, setGuided] = useState(false)
+  const pinned = available && guided
 
   useEffect(() => {
     const list = track.current
@@ -177,6 +192,16 @@ export function EarthTimeline() {
                 vật do con người làm ra trong sáu bảo tàng đều nằm gọn trong giây cuối cùng trước
                 nửa đêm.
               </p>
+              {available && (
+                <button
+                  className="sota-link"
+                  type="button"
+                  aria-pressed={guided}
+                  onClick={() => setGuided((v) => !v)}
+                >
+                  {guided ? "Tắt cuộn theo thời gian" : "Cuộn trang để du hành thời gian"}
+                </button>
+              )}
             </div>
             <p className="sota-timeline__dial" aria-hidden="true">
               <span>Đồng hồ Trái Đất</span>

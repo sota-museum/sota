@@ -1,24 +1,7 @@
 .sota-artifacts {
-  background: #f7efe4;
-  color: #26191b;
-}
-.sota-artifacts {
-  --room: #33221c;
-}
-.sota-artifacts[data-museum="hang-khong-vu-tru"] {
-  --room: #281e32;
-}
-.sota-artifacts[data-museum="lich-su-hoa-ky"] {
-  --room: #1f2a38;
-}
-.sota-artifacts[data-museum="phong-tranh-chan-dung"] {
-  --room: #3a1f28;
-}
-.sota-artifacts[data-museum="hirshhorn"] {
-  --room: #24282b;
-}
-.sota-artifacts[data-museum="nghe-thuat-chau-a"] {
-  --room: #1d312c;
+  background: var(--sota-cream);
+  color: var(--sota-ink);
+  --room: var(--sota-chrome);
 }
 .sota-artifacts-entry {
   background: var(--room);
@@ -39,7 +22,7 @@
 .sota-artifacts-intro {
   max-width: 42rem;
   margin-top: 1rem;
-  color: #f2dac9;
+  color: #dce4ef;
   line-height: 1.55;
 }
 .sota-artifacts-entry__aside {
@@ -53,7 +36,7 @@
   align-items: center;
   gap: .9rem;
   max-width: 19rem;
-  color: #f2dac9;
+  color: #dce4ef;
   font-size: .88rem;
   line-height: 1.4;
 }

@@ -85,7 +85,8 @@ html .sota-tours a:hover {
   outline-offset: 3px;
 }
 [tabindex="-1"]:focus-visible {
-  outline: none;
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 /* scroll reveal ([data-reveal]) runs in components/site/scroll-reveal.tsx via element.animate() */

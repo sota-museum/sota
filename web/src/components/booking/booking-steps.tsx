@@ -205,7 +205,7 @@ export function ScheduleStep({
             value={date}
             aria-invalid={Boolean(date && dateIssue)}
             onChange={(event) => onDateChange(event.target.value)}
-            className="h-10 rounded-[2px] border border-[#d7d7d7] bg-white px-3 font-mono text-sm text-black focus:border-black focus:outline-none"
+            className="h-10 rounded-[2px] border border-[#d7d7d7] bg-white px-3 font-mono text-sm text-black focus:border-black focus:outline-2"
           />
         </label>
       </div>
