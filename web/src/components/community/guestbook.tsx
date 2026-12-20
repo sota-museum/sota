@@ -28,7 +28,7 @@ import {
   requestCommunityMuseums,
   withOwnRating,
 } from "@/lib/guestbook"
-import { museumGuides } from "@/lib/museum-guides"
+import { collectionSlug, museumGuides } from "@/lib/museum-guides"
 import { type MuseumVisit, museumPhotographs, museumVisits } from "@/lib/museum-visit"
 import { ArrowRight, MessageSquarePlus, RefreshCw, Search, X } from "lucide-react"
 import Image from "next/image"
@@ -38,6 +38,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Composer, type ComposerInsert } from "./composer"
 import { Entry, type EntryAction, type EntryDesk } from "./entry"
 import { RatingInput, StarRow } from "./rating-stars"
+import { useReactions } from "./reactions"
 import { useViewer } from "./use-viewer"
 import "./guestbook.css"
 
@@ -126,13 +127,46 @@ export function Guestbook({
         if (!museum) throw new Error("This museum has no book yet")
         const [score, page] = await Promise.all([
           community.ratingSummary(museum.id),
-          community.comments(museum.id, { limit: THREADS_PER_PAGE, sort: "newest" }),
+          community.comments(museum.id, {
+            limit: window.location.hash.startsWith("#binh-luan-") ? 20 : THREADS_PER_PAGE,
+            sort: "newest",
+          }),
         ])
         if (!active) return
         setSummary(score.data)
         setThreads(page.data)
         setTotal(page.pagination.total)
         setBook({ status: "open", museumId: museum.id })
+        function findPost(items: CommentNode[], parents: string[]): boolean {
+          for (const item of items) {
+            if (window.location.hash === "#binh-luan-" + item.id) {
+              setUnfolded(new Set(parents))
+              setFresh(item.id)
+              return true
+            }
+            if (findPost(item.replies, [...parents, item.id])) return true
+          }
+          return false
+        }
+        if (window.location.hash.startsWith("#binh-luan-")) {
+          let batch = page.data
+          const all = [...batch]
+          while (
+            active &&
+            !findPost(batch, []) &&
+            batch.length &&
+            all.length < page.pagination.total
+          ) {
+            const next = await community.comments(museum.id, {
+              offset: all.length,
+              limit: 50,
+              sort: "newest",
+            })
+            batch = next.data
+            all.push(...batch)
+          }
+          if (active) setThreads(all)
+        }
       } catch {
         if (active) setBook({ status: "closed", museumId: "" })
       }
@@ -160,9 +194,12 @@ export function Guestbook({
 
   useEffect(() => {
     if (!fresh) return
-    document
-      .getElementById(`binh-luan-${fresh}`)
-      ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
+    document.getElementById(`binh-luan-${fresh}`)?.scrollIntoView?.({
+      block: "nearest",
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    })
     const timer = setTimeout(() => setFresh(""), 2600)
     return () => clearTimeout(timer)
   }, [fresh])
@@ -180,7 +217,12 @@ export function Guestbook({
   function nudge() {
     setNudged((count) => count + 1)
     setNotice("Đăng nhập để chấm sao và viết vào sổ.")
-    door.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
+    door.current?.scrollIntoView?.({
+      block: "nearest",
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    })
   }
 
   function mentionHighlight(name: string) {
@@ -330,7 +372,9 @@ export function Guestbook({
     setNotice(next.has(id) ? "Đã lưu bài viết." : "Đã bỏ lưu bài viết.")
   }
 
+  const reactions = useReactions(threads, viewer)
   const desk: EntryDesk = {
+    reactions,
     museumSlug: slug,
     viewer,
     action,
@@ -397,8 +441,7 @@ export function Guestbook({
                   Sổ lưu bút đang tạm đóng vì chưa kết nối được máy chủ.
                 </p>
                 <p className="sota-book__closed-note">
-                  Khởi động backend đánh giá & bình luận ở cổng 3000 rồi bấm mở lại để đọc và ghi
-                  vào sổ. Trong lúc chờ, bạn vẫn có thể xem các hiện vật nổi bật bên dưới.
+                  Bạn vẫn có thể xem các hiện vật bên dưới và quay lại viết cảm nhận sau.
                 </p>
               </div>
               <button
@@ -419,7 +462,7 @@ export function Guestbook({
                 <ul>
                   {highlights.map((item) => (
                     <li key={item.name}>
-                      <Link href={`${museumMeta.detail}#cam-nang`}>
+                      <Link href={"/bo-suu-tap/" + collectionSlug(item)}>
                         <span className="sota-book__offline-thumb">
                           <Image
                             src={item.image}

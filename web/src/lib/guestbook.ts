@@ -8,6 +8,7 @@ import type {
 } from "@/lib/api/community"
 import { community } from "@/lib/api/community"
 import { shopMuseumSlug } from "@/lib/shop-discovery"
+import { splitMedia } from "./post-media"
 
 export const STARS = [1, 2, 3, 4, 5] as const
 /** What each number of stars means, in a visitor's words. */
@@ -164,7 +165,13 @@ export function timeAgo(iso: string, now = Date.now()) {
 }
 
 export function excerpt(text: string | null, length = 150) {
-  const flat = (text ?? "").replace(/\s+/g, " ").trim()
+  const { text: body, kind } = splitMedia(text ?? "")
+  const flat = (
+    body.replace(/\[sota:[0-5]\]/g, "[Sticker]") +
+    (kind === "webp" ? " [Ảnh]" : kind ? " [Tệp TXT]" : "")
+  )
+    .replace(/\s+/g, " ")
+    .trim()
   if (flat.length <= length) return flat
   const cut = flat.slice(0, length)
   // Break at the last space when one is near the end; a single very long word is simply cut.

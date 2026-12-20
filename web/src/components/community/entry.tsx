@@ -11,12 +11,16 @@ import {
   initials,
   timeAgo,
 } from "@/lib/guestbook"
+import { collectionSlug } from "@/lib/museum-guides"
 import type { MuseumVisit } from "@/lib/museum-visit"
 import { ArrowUpRight, Bookmark, Check, MessageSquare, Share2, ThumbsUp } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { type CSSProperties, useState } from "react"
+import { AuthorCard } from "./author-card"
 import { Composer } from "./composer"
+import { PostBody } from "./post-tools"
+import { Reactions, type useReactions } from "./reactions"
 import type { Viewer } from "./use-viewer"
 
 export type EntryAction = { id: string; mode: "reply" | "edit" | "delete" } | null
@@ -29,6 +33,7 @@ export interface EntryDesk {
   /** Entries whose replies are all shown. */
   unfolded: ReadonlySet<string>
   /** Entries the reader marked as helpful on this device. */
+  reactions: ReturnType<typeof useReactions>
   helpfulIds: ReadonlySet<string>
   /** Entries the reader bookmarked on this device. */
   savedIds: ReadonlySet<string>
@@ -113,7 +118,11 @@ export function Entry({
           </span>
           <div className="sota-entry__body">
             <header>
-              <strong>{name}</strong>
+              {node.user_id ? (
+                <AuthorCard name={name} node={node} slug={desk.museumSlug} />
+              ) : (
+                <strong>{name}</strong>
+              )}
               {own && <span className="sota-entry__you">Bạn</span>}
               <span className="sota-entry__when">
                 {parentName && node.depth > 1 && `trả lời ${parentName}, `}
@@ -133,12 +142,14 @@ export function Entry({
                 onCancel={() => desk.start(null)}
               />
             ) : (
-              <p className="sota-entry__text">{node.content}</p>
+              <p className="sota-entry__text">
+                <PostBody content={node.content ?? ""} />
+              </p>
             )}
 
             {matchedHighlight && mode !== "edit" && (
               <Link
-                href={`/bao-tang/${desk.museumSlug}#cam-nang`}
+                href={"/bo-suu-tap/" + collectionSlug(matchedHighlight)}
                 className="sota-entry__exhibit"
                 aria-label={`Xem hiện vật ${matchedHighlight.name}`}
               >
@@ -180,6 +191,11 @@ export function Entry({
             ) : (
               mode !== "edit" && (
                 <footer className="sota-entry__actions">
+                  <Reactions
+                    id={node.id}
+                    store={desk.reactions}
+                    login={viewer.status === "member" ? undefined : desk.signInHref}
+                  />
                   <button
                     type="button"
                     className="sota-entry__social"
