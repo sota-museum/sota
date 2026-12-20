@@ -1,5 +1,7 @@
 "use client"
 
+import { Avatar, Preferences } from "@/components/account/member"
+import { usePhotos } from "@/components/account/photos"
 import { translateCancelError } from "@/lib/account-utils"
 import { api } from "@/lib/api/client"
 import { translateAuthError } from "@/lib/auth-errors"
@@ -11,6 +13,7 @@ import {
   LogOut,
   MessageSquareText,
   ReceiptText,
+  Settings2,
   TicketCheck,
   UserRound,
 } from "lucide-react"
@@ -23,6 +26,7 @@ const VIETNAMESE_TEXT = /[àáạảãâầấậẩẫăằắặẳẵèéẹ�
 import { AccountCommunity } from "@/components/account/account-community"
 import { type AccountOrder, AccountOrders, orderCode } from "@/components/account/account-orders"
 import { type AccountTicket, AccountTickets } from "@/components/account/account-tickets"
+import { HistoryPhoto } from "@/components/account/history-photo"
 import { ContentState } from "@/components/site/content-state"
 import { DeviceDemoHistory } from "@/components/site/device-demo-history"
 import { EntryQr } from "@/components/site/entry-qr"
@@ -46,7 +50,10 @@ export default function TaiKhoanPage() {
   return (
     <Suspense fallback={<AccountLoading />}>
       <AccountContent />
-      <DeviceDemoHistory />
+      <details open className="gallery-wrap py-5">
+        <summary className="cursor-pointer">Lịch sử thử nghiệm trên thiết bị</summary>
+        <DeviceDemoHistory />
+      </details>
     </Suspense>
   )
 }
@@ -67,7 +74,10 @@ function AccountContent() {
   const params = useSearchParams()
   const selectedTab = params.get("tab")
   const tab =
-    selectedTab === "orders" || selectedTab === "profile" || selectedTab === "community"
+    selectedTab === "settings" ||
+    selectedTab === "orders" ||
+    selectedTab === "profile" ||
+    selectedTab === "community"
       ? selectedTab
       : "tickets"
   const passwordReset = params.get("reset") === "1"
@@ -82,6 +92,8 @@ function AccountContent() {
   const [authChecked, setAuthChecked] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [userName, setUserName] = useState("Khách Sota")
+  const [memberId, setMemberId] = useState("demo")
+  const photos = usePhotos(memberId)
   const [userEmail, setUserEmail] = useState("")
   const [userPhone, setUserPhone] = useState("")
   const [roleLabel, setRoleLabel] = useState("Hội viên Sota")
@@ -160,6 +172,7 @@ function AccountContent() {
         }
 
         setIsLoggedIn(true)
+        setMemberId(user.id)
         setUserEmail(user.email ?? "")
         const fallbackName =
           user.user_metadata?.display_name || user.email?.split("@")[0] || "Hội viên Sota"
@@ -182,6 +195,7 @@ function AccountContent() {
           const meRes = me.value
           if (active && meRes?.data) {
             const name = meRes.data.display_name || fallbackName
+            setMemberId(meRes.data.id)
             setUserName(name)
             setDisplayNameInput(name)
             setUserPhone(meRes.data.phone ?? "")
@@ -239,7 +253,13 @@ function AccountContent() {
             status: order.status,
             museum: museumMap.get(order.museum_id),
             sandbox: order.payment_method === "vnpay_sandbox",
-            items: [],
+            items: (order.items ?? []).map((line) => ({
+              productId: line.product_id,
+              name: line.product_name,
+              qty: line.quantity,
+              price: Number(line.unit_price),
+              image: "",
+            })),
             shippingFee: order.shipping_fee ? Number(order.shipping_fee) : undefined,
             total: Number(order.total_amount),
             name: order.shipping_name,
@@ -350,6 +370,7 @@ function AccountContent() {
       })
       const updatedName = res?.data?.display_name || displayNameInput.trim()
       setUserName(updatedName)
+      window.dispatchEvent(new Event("sota-profile"))
       setUserPhone(res?.data?.phone ?? phoneInput.trim())
       localStorage.setItem("sota_user_name", updatedName)
       setProfileMsg("Đã cập nhật thông tin hồ sơ.")
@@ -462,14 +483,21 @@ function AccountContent() {
     <div className="gallery-page sota-workspace sota-visitor-account">
       <GalleryMasthead
         label={roleLabel}
+        image={photos?.cover ?? "/museum-photos/portrait.webp"}
         title={
-          <>
-            Hồ sơ <em>tham quan</em>
-          </>
+          <span className="sota-member-title">
+            <Avatar name={userName} id={memberId} />
+            {userName}
+          </span>
         }
       >
         <p className="gallery-lead break-words">
-          {[userName, userEmail, userPhone].filter(Boolean).join(" · ")}
+          {
+            <>
+              <Link href="/tai-khoan?tab=tickets">{tickets.length} vé</Link> ·{" "}
+              <Link href="/tai-khoan?tab=orders">{orders.length} đơn hàng</Link>
+            </>
+          }
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           {isAdmin && (
@@ -503,6 +531,7 @@ function AccountContent() {
               { key: "tickets", label: "Vé tham quan", count: tickets.length, icon: TicketCheck },
               { key: "orders", label: "Đơn hàng", count: orders.length, icon: ReceiptText },
               { key: "community", label: "Bài viết của tôi", icon: MessageSquareText },
+              { key: "settings", label: "Cài đặt", icon: Settings2 },
               { key: "profile", label: "Hồ sơ & bảo mật", icon: UserRound },
             ] as const
           ).map(({ key, label, icon: Icon, ...meta }) => (
@@ -531,9 +560,12 @@ function AccountContent() {
                 ? "Đơn lưu niệm thử nghiệm"
                 : tab === "community"
                   ? "Bài viết của tôi"
-                  : "Hồ sơ & bảo mật"}
+                  : tab === "settings"
+                    ? "Cài đặt"
+                    : "Hồ sơ & bảo mật"}
           </h2>
 
+          {tab === "settings" && <Preferences id={memberId} name={userName} />}
           {/* Tickets tab */}
           {tab === "tickets" && (
             <div>
@@ -660,6 +692,7 @@ function AccountContent() {
                   <h3 className="font-heading text-2xl font-semibold">Thông tin cá nhân</h3>
                   <p className="mt-1 text-[#525252]">
                     {userName}
+                    {userEmail && " · " + userEmail}
                     {userPhone && " · " + userPhone}
                   </p>
                 </div>
@@ -843,7 +876,8 @@ function AccountContent() {
                   key={item.productId ?? index}
                   className="flex items-start justify-between gap-3 py-3 text-sm"
                 >
-                  <div>
+                  <HistoryPhoto item={item} />
+                  <div className="min-w-0 flex-1">
                     <p className="font-medium text-black">{item.name}</p>
                     {item.price > 0 && (
                       <p className="mt-0.5 text-xs text-[#525252]">

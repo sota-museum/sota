@@ -1,8 +1,10 @@
 "use client"
 
+import { request } from "@/lib/api/client"
 import { avatarPalette } from "@/lib/community-social"
 import { COMMENT_MAX_LENGTH } from "@/lib/guestbook"
 import type { GuideHighlight } from "@/lib/museum-guides"
+import { splitMedia } from "@/lib/post-media"
 import Image from "next/image"
 import {
   type CSSProperties,
@@ -12,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { PostBody, PostTools } from "./post-tools"
 
 const LABELS = {
   entry: {
@@ -89,17 +92,20 @@ export function Composer({
   onCancel?: () => void
 }) {
   const labels = LABELS[kind]
-  const [text, setText] = useState(initial)
+  const [text, setText] = useState(() => splitMedia(initial).text)
+  const [media, setMedia] = useState(() => splitMedia(initial).media)
+  const [file, select] = useState<File | null>(null)
+  const payload = [text.trim(), media].filter(Boolean).join("\n")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const field = useRef<HTMLTextAreaElement>(null)
   const lastInsertSeq = useRef(0)
-  const left = COMMENT_MAX_LENGTH - text.length
+  const left = COMMENT_MAX_LENGTH - text.length - (file ? 85 : media ? media.length + 1 : 0)
   const ready =
-    text.trim().length > 0 &&
+    (!!file || payload.length > 0) &&
     left >= 0 &&
     !busy &&
-    (kind !== "edit" || text.trim() !== initial.trim())
+    (!!file || kind !== "edit" || payload !== initial.trim())
 
   const palette = avatarPalette(signature?.replace(/^Ký tên:\s*/, "") || "K")
 
@@ -169,13 +175,38 @@ export function Composer({
     event?.preventDefault()
     if (!ready) return
     setBusy(true)
-    const problem = await onSend(text.trim())
+    let problem: string | null = null
+    let path = ""
+    try {
+      if (file) {
+        const kind = file.type === "text/plain" || /\.txt$/i.test(file.name) ? "txt" : "webp"
+        const res = await request<{ data: { path: string } }>(
+          "/me/attachments/" + kind,
+          { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file },
+          true
+        )
+        path = res.data.path
+      }
+      problem = await onSend(
+        path ? [text.trim(), "[file:" + path + "]"].filter(Boolean).join("\n") : payload
+      )
+    } catch {
+      problem = "Không thể gửi bài. Hãy kiểm tra tệp và kết nối."
+    }
+    if (problem && path)
+      await request("/me/attachments/" + path.split("/")[1], { method: "DELETE" }, true).catch(
+        () => {}
+      )
+    if (!problem) select(null)
     setBusy(false)
     if (problem) {
       setError(problem)
       return
     }
-    if (kind !== "edit") write("")
+    if (kind !== "edit") {
+      write("")
+      setMedia("")
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -228,6 +259,7 @@ export function Composer({
       )}
 
       <textarea
+        disabled={busy}
         ref={field}
         rows={kind === "entry" ? 3 : 2}
         value={text}
@@ -238,6 +270,28 @@ export function Composer({
         onKeyDown={onKeyDown}
       />
 
+      {(text.includes("[sota:") || /[🥹🫶]/u.test(text)) && (
+        <div className="sota-preview">
+          <PostBody content={text} />
+        </div>
+      )}
+      <PostTools
+        media={media}
+        attach={setMedia}
+        busy={busy}
+        file={file}
+        select={select}
+        onError={setError}
+        insert={(value) => {
+          const start = field.current?.selectionStart ?? text.length
+          const end = field.current?.selectionEnd ?? start
+          write(text.slice(0, start) + value + text.slice(end))
+          requestAnimationFrame(() => {
+            field.current?.focus()
+            field.current?.setSelectionRange(start + value.length, start + value.length)
+          })
+        }}
+      />
       {kind === "entry" && highlights && highlights.length > 0 && (
         <div className="sota-pen__mentions" aria-label="Nhắc đến hiện vật tiêu biểu">
           <span>Gắn hiện vật:</span>

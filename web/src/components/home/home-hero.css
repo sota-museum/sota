@@ -1,277 +1,439 @@
-/* Home hero: six museums take turns behind the title; the board underneath says which are open. */
-
-@property --mx {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 64%;
-}
-@property --my {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 38%;
-}
-
 .sota-entrance {
-  transition: --mx 700ms cubic-bezier(0.2, 0.7, 0.2, 1), --my 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: var(--sota-cream);
+  overflow: clip;
 }
-
-.sota-hero-slide {
+.sota-entrance-inner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 48%;
+  align-items: center;
+  padding-block: clamp(2.25rem, 5.5vh, 4rem);
+  min-height: min(52rem, calc(100svh - var(--sota-header-height) - 8.5rem));
+}
+.sota-entrance-inner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 38% 0 min(0px, (1440px - 100vw) / 2);
+  height: 25%;
+  opacity: 0.29;
+  background: url(/rotunda.svg) left bottom / auto 100% no-repeat;
+  mask-image: linear-gradient(to right, #000 30%, transparent);
+}
+.sota-entrance-content {
+  padding-bottom: clamp(3rem, 7vw, 7rem);
+}
+.sota-entrance h1 {
+  font: 450 clamp(4rem, 8.35vw, 7.6rem) / 0.94 var(--font-display), Georgia, serif;
+  letter-spacing: -.05em;
+  margin-top: 2rem;
+}
+.sota-entrance h1 em {
+  display: block;
+  font-weight: 410;
+  color: #9c7123;
+}
+.sota-entrance h1 span {
+  display: block;
+}
+.sota-entrance-content p {
+  max-width: min(92%, 44ch);
+  color: #364153;
+  font-size: clamp(1.05rem, 1.43vw, 1.3rem);
+  line-height: 1.55;
+  margin-top: 1.15rem;
+  text-wrap: pretty;
+}
+.sota-entrance-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem clamp(1rem, 2.1vw, 2rem);
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+}
+.sota-entrance-actions .gallery-action {
+  min-height: 3.4rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  padding-inline: 1.4rem;
+  background: var(--sota-chrome);
+}
+.sota-entrance-action svg {
+  color: #e8cb83;
+}
+.sota-entrance-actions .sota-link {
+  text-decoration: none;
+}
+.sota-entrance-actions .sota-link svg {
+  color: var(--sota-brass);
+}
+.sota-entrance :focus-visible {
+  outline: 2px solid var(--sota-brass);
+  outline-offset: 3px;
+}
+.sota-portal {
+  position: relative;
+  margin-inline: 1.25rem .65rem;
+  height: 100%;
+  min-height: min(40vw, 35rem);
+  max-height: 45rem;
+  border-radius: 100vw 100vw 3px 3px;
+  box-shadow: 0 20px 30px -24px #34210082;
+}
+.sota-portal::before,
+.sota-portal::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -10px;
+  border: 1px solid #bc994c;
+  border-radius: inherit;
+}
+.sota-portal::after {
+  inset: 10px;
+  border-color: #ffdf903d;
+  z-index: 3;
+}
+.sota-portal-star {
+  position: absolute;
+  z-index: 4;
+  right: 7%;
+  top: 6%;
+  color: #b18a3c;
+  font: clamp(3rem, 5vw, 5rem) / 1 Georgia, serif;
+  text-shadow: 0 0 15px var(--sota-cream);
+}
+.sota-portal-star::after {
+  content: "✦";
+  position: absolute;
+  left: 100%;
+  top: 65%;
+  font-size: .4em;
+}
+.sota-entrance-image,
+.sota-hero-slide,
+.sota-hero-light {
   position: absolute;
   inset: 0;
+}
+.sota-entrance-image {
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--sota-chrome);
+  touch-action: pan-y pinch-zoom;
+}
+.sota-hero-slide {
   visibility: hidden;
 }
-.sota-hero-slide[data-previous] {
-  visibility: visible;
-  z-index: 0;
-}
+.sota-hero-slide[data-previous],
 .sota-hero-slide[data-active] {
   visibility: visible;
+}
+.sota-hero-slide[data-active] {
   z-index: 1;
 }
 .sota-hero-slide img {
   object-fit: cover;
-  object-position: 55% 42%;
 }
-
-/* After hours in Washington: the galleries are dark, and a torch lights the way. */
 .sota-hero-light {
-  position: absolute;
-  inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(
-    circle at var(--mx) var(--my),
-    rgb(20 12 10 / 0) 0,
-    rgb(20 12 10 / 0) 8rem,
-    rgb(20 12 10 / 0.34) 18rem,
-    rgb(20 12 10 / 0.62) 34rem
-  );
+  background: linear-gradient(transparent 53%, rgb(4 13 28 / 23%) 66%, rgb(4 13 28 / 95%)),
+    radial-gradient(
+      380px circle at var(--mx, 60%) var(--my, 30%),
+      rgb(212 175 55 / 14%),
+      transparent 75%
+    );
 }
-
 .sota-hero-board {
-  display: grid;
-  gap: 0.75rem;
-  border-top: 1px solid #ffe2d164;
-  padding-block: 0.9rem 1.1rem;
-}
-.sota-hero-board__top {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
+  gap: .5rem;
+  align-items: center;
+  color: white;
+  padding: clamp(1.4rem, 2.3vw, 2.4rem);
 }
 .sota-hero-now {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-  min-width: 0;
-  color: #fff8ef;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .45rem;
+  align-items: center;
+  margin-right: auto;
 }
 .sota-hero-now__count {
-  flex: none;
-  color: #e7c2ad;
-  font: 600 0.78rem / 1 var(--font-label), monospace;
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-}
-.sota-hero-now__text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.8rem;
-  min-width: 0;
-}
-.sota-hero-now__name {
-  font: 500 clamp(1.35rem, 2.1vw, 1.9rem) / 1.05 var(--font-display), Georgia, serif;
-  letter-spacing: -0.025em;
-}
-.sota-hero-now__subject {
-  color: #ecd3c4;
-  font-size: 0.92rem;
-}
-.sota-hero-now > svg {
-  flex: none;
-  align-self: center;
-  color: #ffdfc9;
-  transition: transform 200ms;
-}
-.sota-hero-now:hover .sota-hero-now__name {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.16em;
-}
-.sota-hero-now:hover > svg {
-  transform: translate(2px, -2px);
-}
-.sota-hero-board__now {
-  color: #f3dccd;
-  font-size: 0.92rem;
-}
-.sota-hero-board__now strong {
-  color: #fff8ef;
-  font-variant-numeric: tabular-nums;
-}
-.sota-hero-board > .sota-entrance-link {
-  justify-self: start;
-  min-height: 2.5rem;
-}
-
-.sota-hero-tabs {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
-  align-items: stretch;
-  gap: 0.9rem;
-}
-.sota-hero-tab {
-  display: grid;
-  align-content: start;
-  gap: 0.35rem;
-  min-height: 3.6rem;
-  padding: 0 0 0.25rem;
-  color: #e9d3c5;
-  text-align: left;
-  cursor: pointer;
-  transition: color 200ms;
-}
-.sota-hero-tab:hover,
-.sota-hero-tab[aria-current] {
-  color: #fff8ef;
-}
-.sota-hero-tab__bar {
-  position: relative;
-  height: 2px;
-  overflow: hidden;
-  background: rgb(255 240 228 / 0.24);
-}
-.sota-hero-tab__bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: color-mix(in oklab, var(--tab-accent) 55%, white);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.sota-hero-tab[aria-current] .sota-hero-tab__bar::after {
-  transform: none;
-}
-.sota-hero-tab__name {
-  font-weight: 650;
-  line-height: 1.2;
-}
-.sota-hero-tab__state {
+  grid-column: span 2;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  line-height: 1.25;
-  opacity: 0.86;
-  font-variant-numeric: tabular-nums;
+  gap: .8rem;
+  font: 500 .8rem / 1.2 var(--font-label), monospace;
+  color: #f6d17f;
+  letter-spacing: .08em;
 }
-.sota-hero-tab__state[data-state="open"] {
-  color: #b9e6c3;
-  opacity: 1;
+.sota-hero-now__count::after {
+  content: "";
+  width: 3rem;
+  height: 1px;
+  background: currentColor;
 }
-.sota-hero-pause {
+.sota-hero-now__text {
+  font: 480 clamp(1.55rem, 2.45vw, 2.35rem) / 1 var(--font-display), serif;
+  letter-spacing: -.03em;
+}
+.sota-hero-now:hover {
+  color: #f6d17f;
+}
+.sota-hero-controls {
+  display: flex;
+  gap: .5rem;
+}
+.sota-hero-board button {
+  border: 1px solid #fff9;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  align-self: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid #ffe2d164;
-  color: #fff8ef;
+  border-radius: 50%;
   cursor: pointer;
-  transition: background-color 160ms, transform 160ms;
+  transition: background-color .2s, color .2s;
 }
-.sota-hero-pause:hover {
-  background: rgb(255 240 228 / 0.12);
+.sota-hero-board .sota-hero-pause {
+  order: 1;
+  border-color: transparent;
 }
-.sota-hero-pause:active {
-  transform: scale(0.95);
+.sota-hero-pause[hidden] {
+  display: none;
 }
-.sota-entrance .sota-hero-tab:focus-visible,
-.sota-entrance .sota-hero-now:focus-visible {
-  outline: 2px solid #ffdfc9;
-  outline-offset: 4px;
+.sota-hero-board button:hover {
+  background: var(--sota-cream);
+  color: var(--sota-ink);
 }
-
+.sota-hero-board :focus-visible {
+  outline-color: white;
+}
+.sota-hero-index {
+  background: #fffdf8;
+  border-block: 1px solid var(--sota-line);
+}
+.sota-hero-index .gallery-wrap {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.sota-index-head,
+.sota-hero-board__now {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.sota-index-head {
+  justify-content: space-between;
+  color: var(--sota-muted);
+  font-size: .9rem;
+  border-top: 1px solid var(--sota-line);
+}
+.sota-hero-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.sota-hero-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  padding: 1.38rem .25rem;
+  gap: .12rem .85rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background .2s;
+}
+.sota-hero-tab svg {
+  grid-row: span 2;
+  color: var(--sota-brass);
+}
+.sota-hero-tab::before {
+  content: "";
+  position: absolute;
+  top: 26%;
+  bottom: 26%;
+  left: 0;
+  border-left: 1px solid var(--sota-line);
+}
+.sota-hero-tab:first-child::before {
+  display: none;
+}
+.sota-hero-tab[aria-current],
+.sota-hero-tab:hover {
+  background: #f6efdd;
+}
+.sota-hero-tab__bar {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 3px;
+}
+.sota-hero-tab[aria-current] .sota-hero-tab__bar {
+  background: #e4d6b7;
+}
+.sota-hero-tab[aria-current] .sota-hero-tab__bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #b0842d;
+  transform-origin: left;
+}
+.sota-hero-tab__name {
+  font-weight: 680;
+  font-size: clamp(.91rem, 1.17vw, 1.1rem);
+}
+.sota-hero-tab__state {
+  font-size: .83rem;
+  color: var(--sota-muted);
+}
+.sota-hero-tab__state[data-state="open"] {
+  color: #28633b;
+}
 @media (prefers-reduced-motion: no-preference) {
-  /* the next museum opens out of the circle of light */
-  .sota-hero-slide[data-active] {
-    animation: sota-hero-open 1150ms cubic-bezier(0.65, 0, 0.25, 1) both;
+  .sota-entrance h1 > *,
+  .sota-portal,
+  .sota-hero-now__text,
+  .sota-entrance-actions {
+    animation: portal-enter .7s var(--sota-ease-out) both;
   }
-  .sota-hero-slide[data-active]:only-of-type,
-  .sota-hero-slide[data-active]:first-child:not(:has(~ [data-previous])) {
-    animation: none;
+  .sota-entrance h1 em {
+    animation-delay: .09s;
   }
-  .sota-hero-now__text {
-    animation: sota-hero-line 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  .sota-entrance-actions {
+    animation-delay: .15s;
+  }
+  .sota-hero-slide[data-active]:not(:only-child) {
+    animation: portal-open .85s ease-out both;
   }
   .sota-entrance[data-running] .sota-hero-slide[data-active] img {
-    animation: sota-hero-drift calc(var(--slide-ms) + 1.5s) ease-out both;
+    animation: portal-drift var(--slide-ms) ease-out both;
   }
   .sota-entrance[data-running] .sota-hero-tab[aria-current] .sota-hero-tab__bar::after {
-    animation: sota-hero-progress var(--slide-ms) linear both;
+    animation: portal-progress var(--slide-ms) linear both;
   }
 }
-@keyframes sota-hero-open {
-  from {
-    clip-path: circle(0% at var(--mx) var(--my));
-  }
-  to {
-    clip-path: circle(150% at var(--mx) var(--my));
-  }
-}
-@keyframes sota-hero-line {
+@keyframes portal-enter {
   from {
     opacity: 0;
-    transform: translateY(0.6rem);
+    transform: translateY(14px);
   }
 }
-@keyframes sota-hero-drift {
+@keyframes portal-drift {
   from {
-    transform: scale(1.07);
-  }
-  to {
-    transform: scale(1);
+    transform: scale(1.045);
   }
 }
-@keyframes sota-hero-progress {
+@keyframes portal-open {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+@keyframes portal-progress {
   from {
     transform: scaleX(0);
   }
-  to {
-    transform: scaleX(1);
-  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sota-entrance {
-    transition: none;
+@media (max-width: 1100px) {
+  .sota-hero-tab {
+    grid-template-columns: auto;
+    text-align: center;
   }
-}
-@media (hover: none) {
-  .sota-hero-light {
-    background: radial-gradient(
-      circle at 64% 38%,
-      rgb(20 12 10 / 0) 6rem,
-      rgb(20 12 10 / 0.45) 30rem
-    );
+  .sota-hero-tab svg {
+    margin: 0 auto .25rem;
   }
-}
-
-@media (max-width: 959px) {
-  .sota-hero-now__subject {
+  .sota-entrance-actions {
+    gap: .8rem;
+    font-size: .94rem;
+  }
+  .sota-entrance-actions .gallery-action {
+    padding-inline: .85rem;
+    min-height: 3rem;
+  }
+  .sota-hero-board {
+    gap: .2rem;
+    padding: 1.3rem;
+  }
+  .sota-hero-controls {
+    gap: .25rem;
+  }
+  .sota-hero-now svg {
     display: none;
   }
+}
+@media (max-width: 767px) {
+  .sota-entrance-inner {
+    grid-template-columns: 100%;
+    gap: 2rem;
+    padding-block: 2.3rem 2rem;
+  }
+  .sota-entrance-content {
+    text-align: center;
+    padding: 0;
+  }
+  .sota-entrance .sota-engraving {
+    justify-content: center;
+    font-size: .68rem;
+  }
+  .sota-entrance .sota-engraving::after {
+    content: "";
+    width: 3.5rem;
+    height: 1px;
+    background: #b38b37;
+  }
+  .sota-entrance h1 {
+    margin-top: 1.3rem;
+    font-size: min(16.5vw, 5.8rem);
+  }
+  .sota-entrance-content p {
+    margin: .85rem auto 0;
+    max-width: 39ch;
+    font-size: 1rem;
+  }
+  .sota-entrance-actions {
+    justify-content: center;
+    margin-top: 1.05rem;
+    gap: .1rem 1rem;
+  }
+  .sota-portal {
+    margin: 0 auto;
+    height: auto;
+    width: min(95%, 29rem);
+    aspect-ratio: 1 / 1.08;
+  }
+  .sota-portal::before {
+    inset: -7px;
+  }
   .sota-hero-tabs {
-    grid-template-columns: repeat(6, minmax(8.5rem, 1fr)) auto;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    margin-inline: -0.25rem;
-    padding-inline: 0.25rem;
+    grid-template-columns: repeat(3, 1fr);
   }
   .sota-hero-tab {
-    scroll-snap-align: start;
+    padding: .85rem .1rem;
+  }
+  .sota-hero-tab__name {
+    font-size: .84rem;
+  }
+  .sota-hero-tab__state {
+    font-size: .74rem;
+  }
+  .sota-index-head {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-top: .7rem;
+    font-size: .8rem;
+  }
+  .sota-hero-board {
+    padding: 1rem;
+  }
+  .sota-hero-now__text {
+    font-size: 1.38rem;
+  }
+  .sota-hero-light {
+    background: linear-gradient(transparent 47%, #030c1bec);
   }
 }

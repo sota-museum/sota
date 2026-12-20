@@ -2,6 +2,7 @@ import { canCancelTicket } from "@/lib/account-utils"
 import { formatPrice } from "@/lib/mock-data"
 import { formatVndOrPrice } from "@/lib/shop-price"
 import { TicketCheck } from "lucide-react"
+import { HistoryPhoto } from "./history-photo"
 import "./account.css"
 
 export type AccountTicket = {
@@ -74,6 +75,7 @@ export function AccountTickets({
               )}
             </p>
             <div className="sota-ticket__body">
+              <HistoryPhoto museum={ticket.museum} />
               <h3>{ticket.museum}</h3>
               <p className="sota-ticket__facts">
                 <span>{ticket.time}</span>

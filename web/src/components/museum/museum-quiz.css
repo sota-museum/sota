@@ -1,10 +1,10 @@
 /* Which museum suits you: a dark room, four questions, six colours that light up as you answer. */
 
 .sota-quiz {
-  --quiz-ink: #1f1214;
+  --quiz-ink: var(--sota-chrome);
   --quiz-line: rgb(255 232 214 / 0.22);
   background: var(--quiz-ink);
-  color: #fff1e3;
+  color: var(--sota-cream);
   scroll-margin-top: var(--sota-header-height, 4.5rem);
 }
 .sota-quiz__inner {
@@ -15,7 +15,7 @@
   padding-block: clamp(2.75rem, 5.5vw, 4.75rem);
 }
 .sota-quiz__eyebrow {
-  color: #e7c2ad;
+  color: #edcb7e;
   font: 600 0.74rem / 1.2 var(--font-label), monospace;
   letter-spacing: 0.12em;
   margin-bottom: 0.75rem;
@@ -28,7 +28,7 @@
 .sota-quiz__intro > p:not(.sota-quiz__eyebrow) {
   max-width: 34ch;
   margin-top: 1.05rem;
-  color: #e9cfc0;
+  color: #d5dce4;
   font-size: 1rem;
   line-height: 1.55;
 }
@@ -48,7 +48,7 @@
   transition: color 300ms;
 }
 .sota-quiz__meter li[data-lead] {
-  color: #fff1e3;
+  color: var(--sota-cream);
   font-weight: 650;
 }
 .sota-quiz__meter span {
@@ -80,13 +80,13 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #2f1f21;
+  background: var(--sota-chrome);
 }
 .sota-quiz__preview-photo img {
   object-fit: cover;
 }
 .sota-quiz__preview p {
-  color: #e9cfc0;
+  color: #d5dce4;
   font-size: 0.82rem;
   line-height: 1.4;
 }
@@ -99,7 +99,7 @@
   gap: 0.75rem 1.25rem;
 }
 .sota-quiz__count {
-  color: #e7c2ad;
+  color: #edcb7e;
   font: 600 0.8rem / 1 var(--font-label), monospace;
   letter-spacing: 0.06em;
 }
@@ -113,11 +113,12 @@
   background: rgb(255 232 214 / 0.22);
 }
 .sota-quiz__segments span[data-active] {
-  background: #ffe2d1;
+  background: #edcb7e;
 }
 .sota-quiz__card:focus,
 .sota-quiz__result:focus {
-  outline: none;
+  outline: 2px solid #edcb7e;
+  outline-offset: 4px;
 }
 .sota-quiz__card h3 {
   margin-top: 0.9rem;
@@ -173,11 +174,11 @@
   width: 2.35rem;
   height: 2.35rem;
   border: 1px solid rgb(255 232 214 / 0.28);
-  color: #ffe2d1;
+  color: #edcb7e;
   transition: border-color 200ms, color 200ms;
 }
 .sota-quiz__hint {
-  color: #d9bfb2;
+  color: #d5dce4;
   font-size: 0.84rem;
   font-weight: 450;
   line-height: 1.4;
@@ -188,21 +189,21 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #ffe2d1;
+  background: #edcb7e;
   transform: translateY(101%);
   transition: transform 380ms cubic-bezier(0.65, 0, 0.25, 1);
 }
 .sota-quiz__option:not([data-photo]):hover,
 .sota-quiz__option:not([data-photo]):focus-visible {
-  color: #42191b;
+  color: var(--sota-ink);
 }
 .sota-quiz__option:not([data-photo]):hover .sota-quiz__hint,
 .sota-quiz__option:not([data-photo]):focus-visible .sota-quiz__hint {
-  color: #5b2c2e;
+  color: var(--sota-ink);
 }
 .sota-quiz__option:not([data-photo]):hover .sota-quiz__option-icon,
 .sota-quiz__option:not([data-photo]):focus-visible .sota-quiz__option-icon {
-  color: #42191b;
+  color: var(--sota-ink);
   border-color: rgb(66 25 27 / 0.35);
 }
 .sota-quiz__option:not([data-photo]):hover::before,
@@ -221,7 +222,12 @@
 }
 .sota-quiz__option[data-photo]::before {
   z-index: -1;
-  background: linear-gradient(0deg, rgb(20 12 10 / 0.88), rgb(20 12 10 / 0.1) 62%);
+  background: linear-gradient(
+    0deg,
+    rgb(4 13 28 / 0.95),
+    rgb(4 13 28 / 0.68) 34%,
+    rgb(4 13 28 / 0.06) 85%
+  );
   transform: none;
 }
 .sota-quiz__option[data-photo]:hover img,
@@ -231,12 +237,14 @@
 }
 .sota-quiz__option:hover,
 .sota-quiz__option:focus-visible {
-  border-color: #ffe2d1;
+  border-color: #edcb7e;
 }
 .sota-quiz__option:active {
   transform: scale(0.985);
 }
 .sota-quiz__key {
+  background: rgb(4 13 28 / 0.65);
+  color: white;
   position: absolute;
   top: 0.7rem;
   right: 0.7rem;
@@ -272,7 +280,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
   border-top: 4px solid color-mix(in oklab, var(--accent) 62%, white);
-  background: #2b191b;
+  background: var(--sota-chrome);
 }
 .sota-quiz__result-photo {
   position: relative;
@@ -294,7 +302,7 @@
   text-wrap: balance;
 }
 .sota-quiz__result-copy > p:not(.sota-quiz__count) {
-  color: #efd9cc;
+  color: #d5dce4;
   line-height: 1.55;
 }
 .sota-quiz__route {
@@ -313,7 +321,7 @@
 .sota-quiz__route li {
   display: grid;
   grid-template-columns: 1.6rem minmax(0, 1fr);
-  color: #efd9cc;
+  color: #d5dce4;
   counter-increment: stop;
 }
 .sota-quiz__route li::before {
@@ -330,21 +338,21 @@
   margin-top: 0.4rem;
 }
 .sota-quiz .gallery-action {
-  background: #ffdfc9;
-  border-color: #ffdfc9;
-  color: #451a22;
+  background: #edcb7e;
+  border-color: #edcb7e;
+  color: var(--sota-ink);
 }
 .sota-quiz .gallery-action:hover {
-  background: #fff4e8;
-  border-color: #fff4e8;
-  color: #451a22;
+  background: var(--sota-cream);
+  border-color: var(--sota-cream);
+  color: var(--sota-ink);
 }
 .sota-quiz__runner {
   color: #cdb3a6;
   font-size: 0.92rem;
 }
 .sota-quiz :focus-visible {
-  outline: 2px solid #ffdfc9;
+  outline: 2px solid #edcb7e;
   outline-offset: 3px;
 }
 

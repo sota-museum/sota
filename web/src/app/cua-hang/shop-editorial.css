@@ -1,9 +1,9 @@
 .sota-shop {
-  background: #f8efe4;
+  background: var(--sota-cream);
 }
 .sota-shop-vitrine {
-  background: #4b2a3e;
-  color: #fff3e6;
+  background: var(--sota-chrome);
+  color: var(--sota-cream);
 }
 .sota-shop-vitrine__inner {
   display: grid;
@@ -18,29 +18,30 @@
   text-wrap: initial;
 }
 .sota-shop-vitrine .gallery-title em {
-  color: #ffdbc9;
+  color: #edcb7e;
   display: block;
 }
 .sota-shop-vitrine .gallery-lead {
-  color: #efdad3;
+  color: #d5dce4;
 }
 .sota-shop-vitrine .gallery-action {
   margin-top: 1.3rem;
-  background: #ffe0cb;
-  border-color: #ffe0cb;
-  color: #422438;
+  background: #edcb7e;
+  border-color: #edcb7e;
+  color: var(--sota-ink);
 }
 .sota-shop-vitrine .gallery-action:hover {
-  background: #fff2e4;
+  background: var(--sota-cream);
 }
 .sota-shop-vitrine :focus-visible {
-  outline: 2px solid #ffe0cb;
+  outline: 2px solid #edcb7e;
   outline-offset: 4px;
 }
 .sota-shop-vitrine__image {
   position: relative;
   aspect-ratio: 1.85;
   overflow: hidden;
+  border-radius: 80px 80px 0 0;
   background: #714e4b;
 }
 .sota-shop-vitrine__image img {
@@ -48,10 +49,10 @@
   object-position: center 56%;
 }
 .sota-shop-detail {
-  background: #f8efe4;
+  background: var(--sota-cream);
 }
 .sota-shop-detail__vitrine {
-  background: #e6d5c6;
+  background: var(--sota-surface);
   border: 1px solid #ceb7aa;
 }
 .sota-shop-detail__label {
@@ -126,7 +127,7 @@
   gap: 0.8rem 1.5rem;
   margin-bottom: 1.25rem;
   border: 1px solid var(--sota-line);
-  border-left: 2px solid #c81e1e;
+  border-left: 2px solid var(--sota-brass);
   background: #fff;
   padding: 0.85rem 1rem;
   font-size: 0.9rem;
@@ -171,7 +172,7 @@
   place-items: center;
   aspect-ratio: 1.08;
   overflow: hidden;
-  background: #ecdccd;
+  background: var(--sota-surface);
 }
 .sota-product-media--studio {
   background: #ffffff;
@@ -242,9 +243,9 @@
     white-space: nowrap;
   }
   .sota-catalog-toggle[aria-expanded="true"] {
-    background: #141414;
+    background: var(--sota-ink);
     color: white;
-    border-color: #141414;
+    border-color: var(--sota-ink);
   }
   .sota-catalog-filter-count {
     min-width: 1rem;
@@ -396,7 +397,7 @@
   font-variant-numeric: tabular-nums;
 }
 .sota-shelf:focus-visible {
-  outline: 2px solid #141414;
+  outline: 2px solid var(--sota-ink);
   outline-offset: 2px;
 }
 
@@ -410,7 +411,7 @@
   inset: 0 0 auto;
   z-index: 2;
   height: 3px;
-  background: var(--accent, var(--sota-ink, #141414));
+  background: var(--accent, var(--sota-ink, var(--sota-ink)));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform .4s cubic-bezier(0.65, 0, 0.25, 1);
@@ -437,7 +438,7 @@
   align-items: center;
   gap: .3rem;
   padding: .3rem .55rem;
-  background: #141414;
+  background: var(--sota-ink);
   color: #fff;
   font-size: .78rem;
   font-weight: 650;
@@ -453,13 +454,13 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #141414;
+  background: var(--sota-ink);
   transform: translateY(101%);
   transition: transform .32s cubic-bezier(0.65, 0, 0.25, 1);
 }
 .sota-product-card .gallery-action:not(:disabled):hover {
   color: #fff;
-  border-color: #141414;
+  border-color: var(--sota-ink);
 }
 .sota-product-card .gallery-action:not(:disabled):hover::before {
   transform: none;
@@ -560,7 +561,7 @@
   padding: 0.5rem 0.6rem 0.4rem;
   border: 1px solid #cdbba6;
   background: #fffaf0;
-  color: #141414;
+  color: var(--sota-ink);
   font: 650 0.84rem / 1 var(--font-mono, ui-monospace), monospace;
   font-variant-numeric: tabular-nums;
   rotate: 4deg;
@@ -585,7 +586,7 @@
   height: 0.28rem;
   border: 1px solid #8c6a47;
   border-radius: 50%;
-  background: var(--accent, #f8efe4);
+  background: var(--accent, var(--sota-cream));
 }
 .sota-product-card:has(.sota-product-incart) .sota-price-tag {
   top: 1.15rem;
@@ -617,7 +618,7 @@
   align-items: center;
   min-height: 2.4rem;
   padding: 0 0.9rem;
-  background: #141414;
+  background: var(--sota-ink);
   pointer-events: auto;
   cursor: pointer;
   opacity: 0;
@@ -630,13 +631,13 @@
   transform: none;
 }
 .sota-quick-open span:hover {
-  background: #c81e1e;
+  background: var(--sota-brass);
 }
 .sota-quick-open:focus-visible {
   outline: none;
 }
 .sota-quick-open:focus-visible span {
-  outline: 2px solid #141414;
+  outline: 2px solid var(--sota-ink);
   outline-offset: 2px;
 }
 
@@ -650,7 +651,7 @@
   max-height: 90dvh;
   overflow: auto;
   border: 0;
-  border-top: 4px solid var(--accent, #141414);
+  border-top: 4px solid var(--accent, var(--sota-ink));
   background: #fffaf3;
   padding: 0;
 }
@@ -667,7 +668,7 @@
   display: grid;
   place-items: center;
   min-height: 22rem;
-  background: #ecdccd;
+  background: var(--sota-surface);
   color: #525252;
   font-size: 0.9rem;
 }
@@ -780,7 +781,7 @@
   .sota-quick-open svg {
     box-sizing: content-box;
     padding: 0.6rem;
-    background: #141414;
+    background: var(--sota-ink);
     pointer-events: auto;
   }
 }

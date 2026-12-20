@@ -13,6 +13,10 @@ export type GuideHighlight = {
   model?: string
 }
 
+export function collectionSlug(item: GuideHighlight) {
+  return item.image.split("/").pop()!.replace(".webp", "")
+}
+
 export type MuseumGuide = {
   highlights: GuideHighlight[]
   routes: { minutes: 60 | 120; title: string; stops: string[] }[]

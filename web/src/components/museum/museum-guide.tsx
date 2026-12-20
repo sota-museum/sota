@@ -1,4 +1,4 @@
-import { museumGuides } from "@/lib/museum-guides"
+import { collectionSlug, museumGuides } from "@/lib/museum-guides"
 import type { MuseumVisit } from "@/lib/museum-visit"
 import { Accessibility, ArrowRight, TrainFront } from "lucide-react"
 import Image from "next/image"
@@ -25,16 +25,20 @@ export function MuseumGuide({ museum }: { museum: MuseumVisit }) {
           Không thể bỏ lỡ
         </h3>
         <ol className="sota-guide__highlights" data-reveal="group">
-          {highlights.map((item) => (
-            <li key={item.name}>
-              <div className="sota-guide__photo">
+          {highlights.map((item, index) => (
+            <li id={`diem-nhan-${index + 1}`} key={item.name}>
+              <Link
+                href={"/bo-suu-tap/" + collectionSlug(item)}
+                className="sota-guide__photo"
+                aria-label={"Xem chi tiết " + item.name}
+              >
                 <Image
                   src={item.image}
                   alt={item.alt}
                   fill
                   sizes="(min-width: 960px) 30vw, (min-width: 640px) 45vw, 92vw"
                 />
-              </div>
+              </Link>
               <p className="sota-guide__place">{item.place}</p>
               <h4>{item.name}</h4>
               <p className="sota-guide__year">{item.year}</p>

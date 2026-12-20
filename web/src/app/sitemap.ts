@@ -1,3 +1,4 @@
+import { collection } from "@/lib/collection"
 import { products } from "@/lib/mock-data"
 import { museumVisits } from "@/lib/museum-visit"
 import type { MetadataRoute } from "next"
@@ -41,5 +42,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  return [...staticRoutes, ...museumRoutes, ...productRoutes]
+  return [
+    ...staticRoutes,
+    ...museumRoutes,
+    ...productRoutes,
+    ...collection.map((item) => ({ url: baseUrl + "/bo-suu-tap/" + item.slug })),
+  ]
 }

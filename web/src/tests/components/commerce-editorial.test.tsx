@@ -58,7 +58,13 @@ vi.mock("@/components/shop/shop-gallery-3d", () => ({
 }))
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
-    auth: { getUser: mocks.getUser, signOut: mocks.signOut, updateUser: mocks.updateUser },
+    auth: {
+      getSession: async () => ({ data: { session: null } }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: vi.fn() } } }),
+      getUser: mocks.getUser,
+      signOut: mocks.signOut,
+      updateUser: mocks.updateUser,
+    },
   }),
 }))
 vi.mock("@/lib/api/client", () => ({

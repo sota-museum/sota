@@ -1,18 +1,21 @@
 "use client"
 
-import { Menu, UserRound, X } from "lucide-react"
+import { MemberMenu } from "@/components/account/member"
+import { Menu, Ticket, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { CartIcon } from "./cart-icon"
+import { MuseumMark } from "./museum-mark"
 import { ACCOUNT_LINK, CART_LINK, NAV, VISIT_LINK, isNavCurrent } from "./nav"
+import { type SearchItem, SiteSearch } from "./site-search"
 
 /** The shop takes a moment to answer: start asking while the visitor is still reaching for its link. */
 function warmShop() {
   void import("@/lib/shop-warmup").then(({ warmShopCatalog }) => warmShopCatalog()).catch(() => {})
 }
 
-export function SiteHeader() {
+export function SiteHeader({ collectionIndex = [] }: { collectionIndex?: SearchItem[] }) {
   const pathname = usePathname()
   const [openedOn, setOpenedOn] = useState<string | null>(null)
   const root = useRef<HTMLElement>(null)
@@ -37,6 +40,9 @@ export function SiteHeader() {
     <header
       ref={root}
       className="sota-header"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) closeMenu()
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && menuOpen) {
           closeMenu()
@@ -46,7 +52,8 @@ export function SiteHeader() {
     >
       <div className="wrap gallery-wrap sota-header-bar">
         <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ" onClick={closeMenu}>
-          Sota<span aria-hidden="true">.</span>
+          <MuseumMark />
+          Sota
         </Link>
         <button
           ref={menuButton}
@@ -65,7 +72,12 @@ export function SiteHeader() {
           data-open={menuOpen}
           aria-label="Điều hướng chính"
         >
-          {NAV.map(({ href, label }) => (
+          {[
+            { href: "/", label: "Trang chủ" },
+            NAV[0],
+            { href: "/#trien-lam", label: "Triển lãm" },
+            ...NAV.slice(1),
+          ].map(({ href, label }) => (
             <Link
               key={href}
               href={href}
@@ -78,23 +90,19 @@ export function SiteHeader() {
               {label}
             </Link>
           ))}
-          <CartIcon current={Boolean(current(CART_LINK.href))} onNavigate={closeMenu} />
-          <Link
-            href={ACCOUNT_LINK.href}
-            className="sota-nav-link"
-            aria-current={current(ACCOUNT_LINK.href)}
-            onClick={closeMenu}
-          >
-            <UserRound size={17} aria-hidden="true" />
-            {ACCOUNT_LINK.label}
-          </Link>
         </nav>
+        <SiteSearch onOpen={closeMenu} collectionIndex={collectionIndex} />
+        <div className="sota-utilities">
+          <CartIcon current={Boolean(current(CART_LINK.href))} onNavigate={closeMenu} />
+          <MemberMenu current={Boolean(current(ACCOUNT_LINK.href))} close={closeMenu} />
+        </div>
         <Link
           href={VISIT_LINK.href}
           className="gallery-action sota-ticket-link"
           aria-current={current(VISIT_LINK.href)}
           onClick={closeMenu}
         >
+          <Ticket size={18} aria-hidden="true" />
           {VISIT_LINK.label}
         </Link>
       </div>

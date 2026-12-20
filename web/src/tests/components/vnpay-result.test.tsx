@@ -62,7 +62,7 @@ it("ignores a successful return parameter until the server confirms the stored o
   fireEvent.click(screen.getByRole("button", { name: "Kiểm tra lại" }))
   expect(await screen.findByText(/SHP-27/)).toBeInTheDocument()
   await waitFor(() => expect(localStorage.getItem("sota_cart")).toBe("[]"))
-  expect(readVnpayDraft()).toBeNull()
+  await waitFor(() => expect(readVnpayDraft()).toBeNull())
 })
 
 it("stops checking after about 20 seconds and says what to do next", async () => {
@@ -98,7 +98,7 @@ it("shows a failed order and preserves the cart for another attempt", async () =
   open()
   expect(await screen.findByRole("alert")).toHaveTextContent("Thanh toán Sandbox chưa hoàn tất")
   expect(localStorage.getItem("sota_cart")).toContain(id)
-  expect(readVnpayDraft()).toBeNull()
+  await waitFor(() => expect(readVnpayDraft()).toBeNull())
 })
 
 it("rejects missing references and non-Sandbox orders", async () => {

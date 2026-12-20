@@ -1,12 +1,16 @@
 :root {
-  --sota-paper: #ffffff;
-  --sota-surface: #f7f7f5;
-  --sota-ink: #0a0a0a;
-  --sota-chrome: #141414;
-  --sota-muted: #525252;
-  --sota-line: #e2e2df;
-  --sota-accent: #c81e1e;
-  --sota-accent-hover: #a31616;
+  --sota-paper: #fff;
+  --sota-cream: #f7f4ec;
+  --sota-surface: #f0ede4;
+  --sota-ink: #08162b;
+  --sota-chrome: #08162b;
+  --sota-muted: #505969;
+  --sota-line: #dad6ca;
+  --sota-gold: #d4af37;
+  --sota-brass: #89621b;
+  --sota-accent: #102746;
+  --sota-accent-hover: #23446a;
+  --sota-shadow: 0 8px 28px rgb(32 27 15 / 6%);
   --sota-gutter: clamp(1.25rem, 4.5vw, 4.5rem);
   --sota-header-height: 4.5rem;
 }
@@ -22,6 +26,7 @@ body:has(.sota-header) {
 }
 body:has(.sota-header) #main-content {
   color: var(--sota-ink);
+  background: var(--sota-cream);
 }
 .sota-skip:focus {
   top: 0.75rem;
@@ -104,6 +109,7 @@ body:has(.sota-header) #main-content {
   object-fit: cover;
 }
 .gallery-sheet {
+  box-shadow: var(--sota-shadow);
   border: 1px solid var(--sota-line);
   border-radius: 2px;
   background: var(--sota-paper);
@@ -214,70 +220,171 @@ body:has(.sota-header) #main-content {
   top: 0;
   color: var(--sota-paper);
   background: var(--sota-chrome);
-  border-bottom: 1px solid #343434;
+  border-bottom: 1px solid rgb(212 175 55 / 30%);
+}
+.sota-header-bar,
+.sota-utilities,
+.sota-nav,
+.sota-wordmark,
+.sota-nav-link,
+.sota-menu-toggle {
+  display: flex;
+  align-items: center;
 }
 .sota-header-bar {
   min-height: calc(var(--sota-header-height) - 1px);
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 3.5rem);
 }
 .sota-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  font: 540 2.375rem / 0.85 var(--font-display), Georgia, serif;
-  letter-spacing: -0.085em;
-  text-decoration: none;
-  color: var(--sota-paper);
+  width: fit-content;
+  gap: .6rem;
+  font: 520 2.65rem / 1 var(--font-display), Georgia, serif;
+  letter-spacing: -.055em;
+  padding-top: .25rem;
 }
-.sota-wordmark span {
-  color: #ef6969;
+.sota-wordmark svg {
+  color: #e2bf5a;
+  margin-top: -.32rem;
 }
-
 .sota-nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.75rem, 2vw, 2rem);
-  margin-left: auto;
+  margin-inline: auto;
+  gap: clamp(1rem, 2.55vw, 2.6rem);
 }
 .sota-nav-link,
 .sota-menu-toggle {
-  min-height: 2.75rem;
-  display: inline-flex;
-  align-items: center;
+  position: relative;
+  min-height: 44px;
   justify-content: center;
-  gap: 0.5rem;
-  color: #e1e1df;
-  font-size: 0.9375rem;
-  font-weight: 620;
+  color: #f6f3eb;
+  font-size: 1rem;
+  font-weight: 550;
   white-space: nowrap;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color .2s;
 }
-.sota-nav-link:hover {
-  color: white;
-  border-color: #aeaeaa;
+.sota-nav .sota-nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 1px;
+  inset-inline: 0;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform .28s;
 }
-.sota-nav-link[aria-current] {
-  color: white;
-  border-color: var(--sota-accent);
+.sota-nav-link:is(:hover, [aria-current]) {
+  color: #efd082;
+}
+.sota-nav-link:is(:hover, [aria-current])::after {
+  transform: none;
+}
+.sota-utilities .sota-nav-link,
+.sota-search-trigger,
+.sota-menu-toggle {
+  width: 44px;
 }
 .sota-cart-count {
-  color: white;
-  font: 600 0.7rem var(--font-label), monospace;
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 1rem;
+  background: #efcd79;
+  color: var(--sota-ink);
+  padding: .12rem .34rem;
+  font: 700 .68rem var(--font-label), monospace;
 }
 .sota-menu-toggle {
   display: none;
-  cursor: pointer;
-  min-width: 2.75rem;
 }
-.sota-ticket-link {
-  flex: none;
+.sota-header .sota-ticket-link {
+  background: #e7c36d;
+  border-color: #e7c36d;
+  color: var(--sota-ink);
+  margin-left: 1rem;
+  border-radius: 4px;
 }
-
+.sota-header .sota-ticket-link:hover:not(:disabled) {
+  background: #ffdd8b;
+  border-color: #ffdd8b;
+  color: var(--sota-ink);
+}
+.sota-ticket-link,
+.sota-entrance-action {
+  position: relative;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.sota-ticket-link, .sota-entrance-action)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, #fff8 50%, transparent 70%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  :is(.sota-ticket-link, .sota-entrance-action):is(:hover, :focus-visible)::after {
+    animation: sota-glint .8s ease-out;
+  }
+  .sota-dialog[open] {
+    animation: gallery-enter .24s ease-out;
+  }
+}
+@keyframes sota-glint {
+  to {
+    transform: translateX(110%);
+  }
+}
+.sota-search-field {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 1rem 0;
+  border: 1px solid var(--sota-line);
+  padding: .75rem;
+}
+.sota-search-field input {
+  flex: 1;
+  min-width: 0;
+}
+.sota-search-field:focus-within {
+  border-color: var(--sota-brass);
+}
+.sota-results {
+  max-height: 49dvh;
+  overflow-y: auto;
+  margin-top: .5rem;
+}
+.sota-results a {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: .85rem;
+  padding: .6rem .25rem;
+  border-top: 1px solid var(--sota-line);
+  font-weight: 650;
+}
+.sota-results a:is(:hover, :focus-visible) {
+  background: var(--sota-cream);
+  outline-offset: -2px;
+}
+.sota-results img {
+  height: 48px;
+  object-fit: cover;
+}
+.sota-results small {
+  display: block;
+  color: var(--sota-brass);
+  font-weight: 500;
+}
+body:has(.sota-dialog[open]) {
+  overflow: hidden;
+}
 .sota-footer {
+  border-top: 1px solid rgb(212 175 55 / 25%);
   background: var(--sota-chrome);
   color: #dededb;
+}
+.sota-footer nav p {
+  color: #eacb80;
 }
 .sota-footer-grid {
   display: grid;
@@ -306,7 +413,9 @@ body:has(.sota-header) #main-content {
   justify-content: space-between;
 }
 .sota-footer-note a {
-  display: inline-block;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
@@ -340,16 +449,56 @@ body:has(.sota-header) #main-content {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 940px) {
   :root {
     --sota-header-height: 4rem;
   }
   .sota-header-bar {
-    gap: 0.6rem;
+    gap: 0;
   }
   .sota-menu-toggle {
-    display: inline-flex;
+    display: flex;
+    order: 3;
+  }
+  .sota-search-trigger {
     margin-left: auto;
+  }
+  .sota-header .sota-ticket-link {
+    margin-inline: .35rem;
+    padding-inline: .65rem;
+  }
+  .sota-wordmark {
+    font-size: 2rem;
+    gap: .35rem;
+  }
+  .sota-wordmark svg {
+    width: 32px;
+  }
+  .sota-nav {
+    max-height: calc(100dvh - 4rem);
+    overflow: auto;
+  }
+  @media (max-width: 450px) {
+    .sota-header-bar {
+      padding-inline: .7rem;
+    }
+    .sota-header .sota-ticket-link {
+      margin: 0;
+      padding-inline: .55rem;
+    }
+    .sota-ticket-link svg {
+      display: none;
+    }
+    .sota-utilities .sota-nav-link,
+    .sota-search-trigger,
+    .sota-menu-toggle {
+      width: 40px;
+    }
+    @media (max-width: 355px) {
+      .sota-header .sota-wordmark svg {
+        display: none;
+      }
+    }
   }
   .sota-nav {
     display: none;
@@ -369,6 +518,8 @@ body:has(.sota-header) #main-content {
     min-height: 3rem;
     border-bottom: 1px solid #404040;
   }
+}
+@media (max-width: 767px) {
   .gallery-masthead-grid:has(.gallery-masthead-art) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -440,12 +591,12 @@ body:has(.sota-header) #main-content {
 }
 .sota-visitor-account,
 .sota-visitor-cart {
-  background: #f8efe5;
+  background: var(--sota-cream);
 }
 .sota-visitor-cover,
 .sota-visitor-account .gallery-masthead,
 .sota-visitor-cart .gallery-masthead {
-  background: #452837;
+  background: var(--sota-chrome);
   color: #fff4e9;
 }
 .sota-visitor-cover .gallery-title,
@@ -465,32 +616,32 @@ body:has(.sota-header) #main-content {
   text-wrap: initial;
 }
 .sota-visitor-account .gallery-title em {
-  color: #ffd9c3;
+  color: #edcb7e;
 }
 .sota-visitor-account .gallery-lead,
 .sota-visitor-account .gallery-kicker,
 .sota-visitor-cart .gallery-masthead .sota-link,
 .sota-visitor-cover .sota-link {
-  color: #f3dbd0;
+  color: #d5dce4;
 }
 .sota-visitor-cover :focus-visible,
 .sota-visitor-account .gallery-masthead :focus-visible,
 .sota-visitor-cart .gallery-masthead :focus-visible {
-  outline: 2px solid #ffdecb;
+  outline: 2px solid #edcb7e;
   outline-offset: 4px;
 }
 .sota-visitor-cover .gallery-action,
 .sota-visitor-account .gallery-masthead .gallery-action {
-  background: #ffdecb;
-  color: #4a273a;
-  border-color: #ffdecb;
+  background: #edcb7e;
+  color: var(--sota-ink);
+  border-color: #edcb7e;
 }
 .sota-visitor-cover .gallery-action:hover,
 .sota-visitor-account .gallery-masthead .gallery-action:hover {
-  background: #fff5e9;
+  background: var(--sota-cream);
 }
 .sota-visitor-cover__figure {
-  background: #653e4e;
+  background: var(--sota-chrome);
 }
 .sota-visitor-cover__figure > div {
   position: relative;
@@ -557,4 +708,223 @@ body:has(.sota-header) #main-content {
   .sota-account-nav a[aria-current="page"] {
     border-left-color: var(--sota-accent);
   }
+}
+
+.sota-engraving {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font: 600 .78rem / 1.2 var(--font-label), monospace;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--sota-brass);
+}
+.sota-engraving::before {
+  content: "";
+  width: 3.5rem;
+  height: 1px;
+  background: #b38b37;
+}
+
+/* Public visitor spaces */
+.sota-header ~ main {
+  --frame: 1px solid rgb(191 151 65 / 65%);
+}
+.sota-header ~ main :is(.gallery-control, .gallery-action, .gallery-icon-button) {
+  border-radius: 4px;
+}
+.sota-header ~ main :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--sota-brass);
+  outline-offset: 3px;
+}
+.sota-return {
+  display: inline-flex;
+  gap: .8rem;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1.4rem;
+  border-block: 1px solid #d4af374d;
+  color: #efd082;
+}
+.sota-header
+  ~ main
+  :is(
+    .gallery-page.flex,
+    .sota-auth-panel,
+    .sota-workspace:not(.sota-visitor-cart, .sota-visitor-account)
+  ) {
+  background: var(--sota-cream) url(/rotunda.svg) bottom left / min(65rem, 100%) auto no-repeat;
+  background-blend-mode: soft-light;
+}
+.sota-header ~ main .gallery-page.flex .gallery-sheet {
+  border-top: 3px solid var(--sota-gold);
+  border-radius: 3rem 3rem 4px 4px;
+  background: white;
+}
+.sota-header ~ main .sota-auth-stage {
+  border-radius: 50vw 50vw 4px 4px;
+  outline: var(--frame);
+  outline-offset: 6px;
+  overflow: hidden;
+  box-shadow: var(--sota-shadow);
+}
+.sota-auth-stage figcaption {
+  text-align: center;
+}
+.sota-header ~ main .sota-auth-tab[aria-current] {
+  border-color: var(--sota-gold);
+}
+.sota-header ~ main .sota-auth-title {
+  color: var(--sota-chrome);
+}
+.sota-header ~ main .sota-auth-btn-primary {
+  min-height: 3.25rem;
+}
+.sota-header ~ main :is(.sota-auth-btn-primary, .sota-bk-btn-primary) svg {
+  color: #efd082;
+}
+.sota-header
+  ~ main
+  :is(
+    .sota-ticket,
+    .sota-order,
+    .sota-bk-museum-card,
+    .sota-product-card,
+    .gallery-sheet,
+    .sota-account-nav
+  ) {
+  box-shadow: var(--sota-shadow);
+  border-radius: 6px;
+}
+.sota-header ~ main .sota-ticket__date {
+  background: var(--sota-chrome);
+  color: #efd082;
+}
+.sota-header ~ main .sota-account-nav {
+  background: white;
+  padding: .55rem;
+  align-self: start;
+}
+.sota-header ~ main .sota-account-nav a[aria-current] {
+  border-color: var(--sota-gold);
+  background: var(--sota-chrome);
+  color: white;
+}
+.sota-header ~ main :is(.sota-visitor-cart, .sota-visitor-account) .gallery-masthead,
+.sota-header
+  ~ main
+  :is(.sota-artifacts-entry, .sota-bk-hero, .sota-shop-vitrine, .sota-museum-opening) {
+  border-bottom: var(--frame);
+  background-color: var(--sota-chrome);
+  background-image: url(/rotunda.svg);
+  background-size: min(70vw, 60rem) auto;
+  background-position: right bottom;
+  background-repeat: no-repeat;
+  background-blend-mode: soft-light;
+}
+.sota-header
+  ~ main
+  :is(
+    .sota-bk-hero-window,
+    .sota-shop-vitrine__image,
+    .sota-visitor-cover__figure,
+    .sota-shop-detail__vitrine,
+    .sota-object-display
+  ) {
+  box-shadow: var(--sota-shadow);
+  outline: var(--frame);
+  outline-offset: 5px;
+}
+.sota-header ~ main .sota-bk-rail-item[data-active="true"]::after {
+  background: var(--sota-gold);
+}
+.sota-header ~ main .sota-bk-rail-item[data-active="true"] .sota-bk-rail-num {
+  color: #08162b;
+  background: #efcd79;
+  border-color: #efcd79;
+}
+.sota-header ~ main .sota-hall-intro__frame {
+  border-color: #08162b;
+  outline: 2px solid #bc9343;
+  box-shadow: 0 12px 24px -8px #241b124d;
+}
+.sota-header ~ main .sota-hall-intro__wall {
+  background: linear-gradient(#08162b, #1b3350);
+}
+.sota-header ~ main .sota-hall-intro__copy :focus-visible {
+  outline: 3px solid var(--sota-brass);
+}
+.sota-header ~ main .sota-object-modes button[aria-pressed="true"] {
+  color: var(--sota-ink);
+  background: #edcb7e;
+}
+.sota-header ~ main .sota-museum-index__feature {
+  outline: var(--frame);
+  outline-offset: 5px;
+  box-shadow: var(--sota-shadow);
+}
+.sota-header ~ main .sota-museum-index__caption {
+  background: var(--sota-chrome);
+}
+.sota-header ~ main .sota-guide__photo {
+  border-radius: 5rem 5rem 0 0;
+  box-shadow: var(--sota-shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sota-header
+    ~ main
+    :is(
+      .sota-auth-inner,
+      .sota-artifacts-entry__inner,
+      .sota-bk-hero-grid,
+      .sota-shop-vitrine__inner,
+      .sota-museum-hero,
+      .gallery-masthead-grid,
+      .sota-shop-detail__label,
+      .gallery-page.flex > .gallery-wrap
+    ) {
+    animation: sota-unveil .52s var(--sota-ease-out) both;
+  }
+  .sota-header
+    ~ main
+    :is(
+      .sota-bk-museum-card,
+      .sota-guide__photo img,
+      .sota-shop-vitrine__image img,
+      .sota-account-nav a,
+      .sota-auth-btn-primary svg
+    ) {
+    transition: transform .32s var(--sota-ease-out), background-color .18s, border-color .18s;
+  }
+  .sota-header ~ main :is(.sota-guide__photo, .sota-shop-vitrine__image):hover img {
+    transform: scale(1.03);
+  }
+  .sota-header ~ main .sota-bk-museum-card:hover {
+    transform: translateY(-2px);
+  }
+  .sota-header ~ main .sota-auth-btn-primary:hover svg {
+    transform: translateX(4px);
+  }
+}
+@keyframes sota-unveil {
+  from {
+    opacity: 0.55;
+    transform: translateY(10px);
+  }
+}
+@media (max-width: 899px) {
+  .sota-header ~ main .sota-auth-stage {
+    margin: 1rem 1.5rem 2rem;
+    border-radius: 4rem 4rem 0 0;
+  }
+}
+@media print {
+  .sota-header ~ main .gallery-sheet {
+    box-shadow: none;
+  }
+}
+
+.sota-header ~ main .sota-hall-invite__side a:focus-visible {
+  outline: 3px solid var(--sota-ink);
+  box-shadow: 0 0 0 5px white;
 }

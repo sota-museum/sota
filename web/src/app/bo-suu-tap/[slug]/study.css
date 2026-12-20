@@ -1,0 +1,151 @@
+.sota-study {
+  padding-block: 1.4rem 3rem;
+}
+.sota-study-spread {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-block: 1.5rem 2.4rem;
+}
+.sota-study-photo {
+  position: relative;
+  cursor: zoom-in;
+  height: clamp(26rem, 60vh, 43rem);
+  background: var(--sota-chrome);
+  box-shadow: var(--sota-shadow);
+  border: 10px solid var(--sota-chrome);
+  outline: 1px solid #ac863e;
+  outline-offset: 4px;
+  overflow: hidden;
+}
+.sota-study-photo svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  color: white;
+  background: #08162bc9;
+  padding: .72rem;
+}
+.sota-study-photo img,
+.sota-study-dialog img {
+  object-fit: contain;
+}
+.sota-study-photo:focus-visible {
+  outline: 3px solid var(--sota-ink);
+}
+.sota-study .gallery-title {
+  font-size: clamp(2.8rem, 5vw, 5rem);
+  margin-top: 1.35rem;
+  line-height: 1;
+}
+.sota-study-place {
+  font-weight: 650;
+  margin-top: 1rem;
+}
+.sota-study-actions,
+.sota-study nav,
+.sota-study-tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.sota-study-actions {
+  margin-top: 1.75rem;
+  flex-wrap: wrap;
+}
+.sota-study nav {
+  justify-content: center;
+  padding-top: 1.7rem;
+  border-top: 1px solid var(--sota-line);
+}
+.sota-study nav a:not(.gallery-icon-button) {
+  width: clamp(44px, 7vw, 90px);
+  background: #08162b;
+}
+.sota-study nav img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  width: 100%;
+}
+.sota-study nav a[aria-current] {
+  outline: 2px solid var(--sota-brass);
+  outline-offset: 3px;
+}
+.sota-study nav a:focus-visible {
+  outline: 3px solid var(--sota-ink);
+  outline-offset: 3px;
+}
+body:has(.sota-study-dialog[open]) {
+  overflow: hidden;
+}
+.sota-study-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: #08162b;
+}
+.sota-study-tools {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  z-index: 1;
+}
+.sota-study-lens,
+.sota-study-lens > div {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+.sota-study-lens[data-zoom="true"] > div {
+  width: 200%;
+  height: 200%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sota-study-photo img,
+  .sota-study nav a {
+    transition: transform .35s;
+  }
+  .sota-study-photo:hover img {
+    transform: scale(1.025);
+  }
+  .sota-study nav a:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 767px) {
+  .sota-study-spread {
+    grid-template-columns: 100%;
+    margin-top: .8rem;
+  }
+  .sota-study-photo {
+    height: min(75vw, 25rem);
+  }
+  .sota-study nav {
+    gap: .6rem;
+    flex-wrap: wrap;
+  }
+  .sota-study nav a:not(.gallery-icon-button) {
+    width: min(14vw, 4rem);
+  }
+  .sota-study .sota-engraving {
+    letter-spacing: .1em;
+  }
+}
+@media (max-width: 440px) {
+  .sota-study nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    justify-items: center;
+  }
+  .sota-study nav .gallery-icon-button {
+    grid-row: 2;
+  }
+  .sota-study nav .gallery-icon-button:last-child {
+    grid-column: 5;
+  }
+}

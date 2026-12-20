@@ -13,13 +13,14 @@ import {
   resetCommunityMuseums,
   timeAgo,
 } from "@/lib/guestbook"
+import { museumGuides } from "@/lib/museum-guides"
 import { type MuseumVisit, museumPhotographs, museumVisits } from "@/lib/museum-visit"
-import { ArrowDown, ArrowUpRight, RefreshCw } from "lucide-react"
+import { ArrowDown, ArrowUpRight, Check, Feather, RefreshCw, Star } from "lucide-react"
 import Image from "next/image"
 import { useSearchParams } from "next/navigation"
 import { type CSSProperties, useEffect, useMemo, useState } from "react"
 import { Guestbook } from "./guestbook"
-import { StarRow } from "./rating-stars"
+import { Postcards, Postmark } from "./postcards"
 import "./community-hub.css"
 
 type Slug = MuseumVisit["slug"]
@@ -46,6 +47,10 @@ function isSlug(value: string | null): value is Slug {
 export function CommunityHub() {
   const asked = useSearchParams().get("phong")
   const [picked, setPicked] = useState<Slug | null>(isSlug(asked) ? asked : null)
+
+  useEffect(() => {
+    if (isSlug(asked)) setPicked(asked)
+  }, [asked])
   const [pulse, setPulse] = useState<{
     status: "loading" | "ready" | "offline"
     rooms: Partial<Record<Slug, Pulse>>
@@ -128,83 +133,92 @@ export function CommunityHub() {
 
   const room = picked ?? latest[0]?.museum.slug ?? shelves[0].museum.slug
   const current = museumVisits.find(({ slug }) => slug === room) ?? museumVisits[0]
-  const heroPhoto = museumPhotographs[current.slug]
+  const [writing, setWriting] = useState<MuseumVisit | null>(null)
+  const [retry, setRetry] = useState(0)
 
-  function open(slug: Slug, scroll = true) {
+  function open(slug: Slug, entryId?: string) {
     setPicked(slug)
     const url = new URL(window.location.href)
     url.searchParams.set("phong", slug)
+    url.hash = entryId ? "binh-luan-" + entryId : ""
     window.history.replaceState(null, "", url)
-    if (scroll) {
-      requestAnimationFrame(() =>
-        document
-          .getElementById("khong-gian-thao-luan")
-          ?.scrollIntoView?.({ behavior: "smooth", block: "start" })
-      )
-    }
+    if (entryId) setRetry((count) => count + 1)
+    requestAnimationFrame(scrollToSpace)
   }
 
   function scrollToSpace() {
-    document
-      .getElementById("khong-gian-thao-luan")
-      ?.scrollIntoView?.({ behavior: "smooth", block: "start" })
+    document.getElementById("khong-gian-thao-luan")?.scrollIntoView?.({
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      block: "start",
+    })
   }
 
   return (
     <div className="gallery-page sota-commons">
       <header className="sota-commons__hero">
-        <div className="sota-commons__hero-bg" aria-hidden="true">
-          <Image src={heroPhoto.src} alt="" fill sizes="100vw" priority />
-        </div>
         <div className="gallery-wrap sota-commons__hero-inner">
           <div className="sota-commons__hero-copy">
-            <p className="sota-commons__eyebrow">SMITHSONIAN · SÁU KHÔNG GIAN TRAO ĐỔI</p>
-            <h1 id="community-title">Cộng đồng</h1>
+            <div className="sota-engraving">Sổ lưu bút Smithsonian</div>
+            <h1 id="community-title">
+              Cộng <em>đồng</em>
+            </h1>
             <p className="sota-commons__lead">
-              Đọc ghi chép từ những người đi trước, chấm sao từng bảo tàng và trao đổi về những hiện
-              vật khiến bạn đứng lại lâu nhất.
+              Điều gì khiến bạn dừng chân lâu nhất? Kể lại chuyến đi, hỏi những người đi trước hoặc
+              viết một tấm bưu thiếp.
             </p>
-            {pulse.status === "ready" && (totals.ratings > 0 || totals.threads > 0) && (
-              <p className="sota-commons__figures">
-                {`${totals.ratings.toLocaleString("vi-VN")} lượt chấm sao và ${totals.threads.toLocaleString("vi-VN")} chủ đề trong cả sáu cuốn sổ.`}
-              </p>
-            )}
             <div className="sota-commons__hero-actions">
-              <button type="button" className="sota-commons__cta" onClick={scrollToSpace}>
-                Viết cảm nhận <ArrowDown size={16} aria-hidden="true" />
+              <button type="button" className="gallery-action" onClick={() => setWriting(current)}>
+                <Feather size={18} aria-hidden="true" /> Viết bưu thiếp
               </button>
-              <a href="#community-books-title" className="sota-commons__hero-link">
-                Chọn bảo tàng
-              </a>
+              <button type="button" className="sota-link" onClick={scrollToSpace}>
+                {pulse.status === "offline" ? "Xem hiện vật" : "Viết cảm nhận"}{" "}
+                <ArrowDown size={16} aria-hidden="true" />
+              </button>
             </div>
           </div>
-
-          <dl className="sota-commons__stats" aria-label="Tổng quan cộng đồng">
-            <div>
-              <dt>Không gian</dt>
-              <dd>{museumVisits.length}</dd>
-            </div>
-            <div>
-              <dt>Lượt chấm</dt>
-              <dd>{pulse.status === "ready" ? totals.ratings.toLocaleString("vi-VN") : "—"}</dd>
-            </div>
-            <div>
-              <dt>Chủ đề</dt>
-              <dd>{pulse.status === "ready" ? totals.threads.toLocaleString("vi-VN") : "—"}</dd>
-            </div>
-          </dl>
+          <div className="sota-snapshots">
+            {[museumVisits[1], museumVisits[5], museumVisits[0]].map((museum, index) => (
+              <button
+                key={museum.slug}
+                type="button"
+                aria-label={"Viết bưu thiếp · " + museum.name}
+                onClick={() => setWriting(museum)}
+              >
+                <span>
+                  <Image
+                    src={
+                      index === 1
+                        ? museumGuides[museum.slug].highlights[0].image
+                        : museumPhotographs[museum.slug].src
+                    }
+                    alt=""
+                    fill
+                    sizes="(max-width: 767px) 55vw, 22vw"
+                    priority
+                  />
+                </span>
+                {["Air & Space", "Asian Art", "Smithsonian"][index]}
+              </button>
+            ))}
+            <Postmark />
+          </div>
         </div>
       </header>
-
       <div className="gallery-wrap sota-commons__sections">
         <section className="sota-commons__shelves" aria-labelledby="community-books-title">
           <div className="sota-commons__section-head">
-            <h2 id="community-books-title">Sáu không gian bảo tàng</h2>
-            <p>Chọn một bảo tàng để mở bảng điểm, hiện vật nổi bật và dòng thảo luận bên dưới.</p>
+            <h2 id="community-books-title">Sáu sổ lưu bút</h2>
+            {pulse.status === "ready" && (totals.threads > 0 || totals.ratings > 0) ? (
+              <p>{`${totals.ratings.toLocaleString("vi-VN")} lượt chấm sao và ${totals.threads.toLocaleString("vi-VN")} chủ đề trong cả sáu cuốn sổ.`}</p>
+            ) : (
+              <p>Chọn một bảo tàng để mở sổ.</p>
+            )}
           </div>
           <fieldset aria-label="Chọn sổ lưu bút của một bảo tàng">
-            {shelves.map(({ museum, figures }) => {
-              const photo = museumPhotographs[museum.slug]
+            {shelves.map(({ museum, figures, place }) => {
+              const photo = museumGuides[museum.slug].highlights[[1, 0, 1, 0, 2, 0][place]]
               const active = room === museum.slug
               return (
                 <button
@@ -212,28 +226,23 @@ export function CommunityHub() {
                   type="button"
                   className="sota-commons__book"
                   aria-pressed={active}
-                  style={
-                    {
-                      "--accent": museumAccents[museum.slug].accent,
-                      "--accent-soft": museumAccents[museum.slug].soft,
-                    } as CSSProperties
-                  }
                   onClick={() => open(museum.slug)}
                 >
                   <span className="sota-commons__book-media">
                     <Image
-                      src={photo.src}
+                      src={photo.image}
                       alt={photo.alt}
                       fill
-                      sizes="(min-width: 1024px) 30vw, (min-width: 600px) 46vw, 92vw"
+                      sizes="(min-width: 1024px) 17vw, (min-width: 600px) 32vw, 48vw"
                     />
-                    <span className="sota-commons__book-badge">
-                      {active
-                        ? "Đang mở"
-                        : "timedEntry" in museum && museum.timedEntry
-                          ? "Vé theo giờ"
-                          : "Tự do"}
+                    <span className="sota-commons__book-badge" aria-hidden="true">
+                      {["I", "II", "III", "IV", "V", "VI"][place]}
                     </span>
+                    {active && (
+                      <span className="sota-book-check" aria-label="Đang mở">
+                        <Check size={17} />
+                      </span>
+                    )}
                   </span>
                   <span className="sota-commons__book-body">
                     <strong>{museum.name}</strong>
@@ -241,13 +250,15 @@ export function CommunityHub() {
                       {figures?.ratings ? (
                         <>
                           <b>{averageText(figures.average)}</b>
-                          <StarRow value={figures.average} />
+                          <Star size={14} fill="currentColor" aria-hidden="true" />
                         </>
                       ) : (
-                        <i>{pulse.status === "loading" ? "Đang mở sổ…" : "Chưa có ai chấm"}</i>
+                        <i className={pulse.status === "offline" ? "sr-only" : undefined}>
+                          {pulse.status === "loading" ? "Đang mở sổ…" : "Chưa có ai chấm"}
+                        </i>
                       )}
                     </span>
-                    <span className="sota-commons__tally">
+                    <span className="sr-only">
                       {figures
                         ? `${figures.ratings.toLocaleString("vi-VN")} lượt chấm, ${figures.threads.toLocaleString("vi-VN")} chủ đề`
                         : museum.subject}
@@ -259,8 +270,14 @@ export function CommunityHub() {
           </fieldset>
         </section>
 
+        <Postcards
+          writing={writing}
+          onClose={() => setWriting(null)}
+          onWrite={() => setWriting(current)}
+        />
         <section
           className="sota-commons__latest"
+          data-status={pulse.status}
           aria-labelledby="community-latest-title"
           aria-busy={pulse.status === "loading"}
         >
@@ -284,7 +301,7 @@ export function CommunityHub() {
               <p className="sota-commons__quiet">
                 {pulse.status === "offline"
                   ? "Chưa kết nối được máy chủ nên chưa đọc được sổ. Thử tải lại trang sau giây lát."
-                  : "Chưa ai viết gì. Mở một cuốn sổ bên cạnh và viết dòng đầu tiên."}
+                  : "Chưa ai viết gì. Chọn một bảo tàng và viết dòng đầu tiên."}
               </p>
               {pulse.status === "offline" && (
                 <button
@@ -292,6 +309,7 @@ export function CommunityHub() {
                   className="gallery-action gallery-action-muted"
                   onClick={() => {
                     setPulse({ status: "loading", rooms: {} })
+                    setRetry((count) => count + 1)
                     setTurn((count) => count + 1)
                   }}
                 >
@@ -312,7 +330,7 @@ export function CommunityHub() {
                       type="button"
                       className="sota-commons__line"
                       style={{ "--accent": museumAccents[museum.slug].accent } as CSSProperties}
-                      onClick={() => open(museum.slug)}
+                      onClick={() => open(museum.slug, entry.id)}
                     >
                       <span className="sota-commons__line-head">
                         <span className="sota-commons__line-thumb" aria-hidden="true">
@@ -361,7 +379,7 @@ export function CommunityHub() {
         }
       >
         <Guestbook
-          key={current.slug}
+          key={current.slug + retry}
           museumSlug={current.slug}
           museumName={fullName(current)}
           title={current.name}

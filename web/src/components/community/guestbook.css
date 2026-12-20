@@ -1,5 +1,35 @@
 /* Museum-editorial social community & visitor book: conversation stream on the left, score + highlights rail on the right. */
 
+.sota-commons__workspace .sota-book {
+  --book-accent: var(--sota-accent);
+  --book-soft: #f4eddb;
+  background: var(--sota-cream);
+}
+.sota-commons__workspace
+  :is(
+    .sota-book__score,
+    .sota-book__threads > .sota-entry,
+    .sota-pen,
+    .sota-book__door,
+    .sota-book__highlights
+  ) {
+  box-shadow: var(--sota-shadow);
+  border-radius: 6px;
+}
+.sota-commons__workspace .sota-book__score {
+  border-top-color: var(--sota-gold);
+}
+.sota-commons__workspace .sota-entry__mark {
+  border-radius: 50%;
+}
+.sota-commons__workspace .sota-book__banner-photo {
+  border-radius: 4rem 4rem 0 0;
+  aspect-ratio: 1;
+}
+.sota-entry:target {
+  outline: 2px solid var(--sota-gold);
+  outline-offset: 3px;
+}
 .sota-book {
   --book-accent: var(--accent, #7d3b38);
   --book-soft: var(--accent-soft, #f3e9dc);
