@@ -14,6 +14,7 @@ export function isNavCurrent(pathname: string, href: string) {
     return (
       pathname === href ||
       pathname.startsWith("/bao-tang/") ||
+      pathname.startsWith("/bo-suu-tap/") ||
       pathname === "/tham-quan" ||
       pathname.startsWith("/tham-quan/")
     )

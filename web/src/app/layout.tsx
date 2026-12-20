@@ -3,12 +3,14 @@ import { ScrollReveal } from "@/components/site/scroll-reveal"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { CartProvider } from "@/lib/cart-context"
+import { collection } from "@/lib/collection"
 import type { Metadata } from "next"
 import { Geist_Mono, Hanken_Grotesk, Newsreader, Pinyon_Script } from "next/font/google"
 import { type ReactNode, Suspense } from "react"
 import "./globals.css"
 import "./gallery-commerce.css"
 import "./motion.css"
+import "./member.css"
 
 // the faces follow pear.no's (Flecha, GT Standard, GT Standard Mono), with free stand-ins that carry
 // Vietnamese: a sharp, high-contrast serif for titles, a grotesk for text, a mono for labels and buttons
@@ -71,7 +73,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               Đến nội dung chính
             </a>
             <Suspense>
-              <SiteHeader />
+              <SiteHeader
+                collectionIndex={collection.map(({ slug, name, image, museum, alt }) => ({
+                  href: "/bo-suu-tap/" + slug,
+                  title: name,
+                  image,
+                  label: museum.name,
+                  keywords: alt,
+                }))}
+              />
             </Suspense>
             <main id="main-content" tabIndex={-1} className="flex-1 bg-white">
               {children}

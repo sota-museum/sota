@@ -1,7 +1,9 @@
 "use client"
 
+import { ArrowUp } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { MuseumMark } from "./museum-mark"
 import { ACCOUNT_LINK, CART_LINK, NAV, VISIT_LINK } from "./nav"
 
 const VISIT = [
@@ -28,11 +30,15 @@ export function SiteFooter() {
       <div className="gallery-wrap sota-footer-grid">
         <div>
           <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ">
-            Sota<span aria-hidden="true">.</span>
+            <MuseumMark />
+            Sota
           </Link>
           <p className="mt-4 max-w-72 leading-relaxed">
             Cẩm nang tiếng Việt về sáu bảo tàng Smithsonian tại Washington, D.C.
           </p>
+          <a className="sota-return" href="#main-content">
+            Về đầu trang <ArrowUp size={16} aria-hidden="true" />
+          </a>
         </div>
         <FooterCol title="Tham quan" links={VISIT} />
         <FooterCol title="Cửa hàng và tài khoản" links={SHOP} />

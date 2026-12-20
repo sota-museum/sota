@@ -1,6 +1,7 @@
 import { canCancelOrder } from "@/lib/account-utils"
 import { formatPrice } from "@/lib/mock-data"
 import Link from "next/link"
+import { HistoryPhoto } from "./history-photo"
 import "./account.css"
 
 export type AccountOrder = {
@@ -71,6 +72,7 @@ export function AccountOrders({
         return (
           <li key={order.id} className="sota-order" data-cancelled={cancelled}>
             <div className="sota-order__what">
+              <HistoryPhoto item={order.items[0]} museum={order.museum} />
               <p className="sota-order__code">Đơn {code}</p>
               <h3>{orderTitle(order)}</h3>
               <p className="sota-order__facts">
