@@ -2,6 +2,7 @@
 import { Inbox } from "@/components/community/inbox"
 import { Reactions, useReactions } from "@/components/community/reactions"
 import type { Viewer } from "@/components/community/use-viewer"
+import { NarrationPlayer } from "@/components/site/narration-player"
 import { StudyControls } from "@/components/site/study-controls"
 import type { CommentNode } from "@/lib/api/community"
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
@@ -122,12 +123,12 @@ describe("Inbox", () => {
   it("lists unread reaction/reply notifications with excerpts, filters tabs, and marks all read", async () => {
     mockRequest.mockResolvedValueOnce({
       data: {
-        cursor: "2026-12-20T05:00:00.000Z",
+        cursor: "2026-12-20T05:00:00.123456Z",
         items: [
           {
             target: COMMENT.id,
             actor_id: "u2",
-            name: "Quốc Bảo",
+            name: null,
             slug: "hirshhorn-museum-and-sculpture-garden",
             at: "2026-12-20T04:55:00.000Z",
             kind: "love",
@@ -154,20 +155,20 @@ describe("Inbox", () => {
     expect(screen.getByText(/Tượng đồng rất đẹp/)).toBeInTheDocument()
     expect(screen.getByText(/Đi buổi sáng vắng hơn nhiều/)).toBeInTheDocument()
 
-    // Filter to unread only
+    // Filter to unread only and confirm null display name falls back cleanly
     fireEvent.click(screen.getByRole("tab", { name: "Chưa đọc (1)" }))
-    expect(screen.getByText("Quốc Bảo")).toBeInTheDocument()
+    expect(screen.getByText("Hội viên Sota")).toBeInTheDocument()
     expect(screen.queryByText("Lan Anh")).not.toBeInTheDocument()
 
     // Mark all read
     mockRequest.mockResolvedValueOnce(undefined).mockResolvedValueOnce({
-      data: { cursor: "2026-12-20T05:01:00.000Z", items: [] },
+      data: { cursor: "2026-12-20T05:01:00.000000Z", items: [] },
     })
     fireEvent.click(screen.getByRole("button", { name: "Đọc hết" }))
     await waitFor(() =>
       expect(mockRequest).toHaveBeenCalledWith(
         "/me/notifications/read",
-        { method: "PUT", body: JSON.stringify({ cursor: "2026-12-20T05:00:00.000Z" }) },
+        { method: "PUT", body: JSON.stringify({ cursor: "2026-12-20T05:00:00.123456Z" }) },
         true
       )
     )
@@ -216,5 +217,31 @@ describe("StudyControls", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Không tải được bản đọc tiếng Việt."
     )
+  })
+})
+
+describe("NarrationPlayer", () => {
+  it("plays inline audio directly and updates duration on durationchange", async () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined)
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
+    const { container } = render(
+      <NarrationPlayer
+        compact
+        slug="nations-trex"
+        name="The Nation’s T. rex"
+        story="Bộ xương khủng long bạo chúa."
+      />
+    )
+    const audio = container.querySelector("audio") as HTMLAudioElement
+    expect(audio).toHaveAttribute("src", "/narration/nations-trex.mp3")
+
+    Object.defineProperty(audio, "duration", { configurable: true, value: 42 })
+    fireEvent.durationChange(audio)
+    fireEvent.click(screen.getByRole("button", { name: "Nghe giới thiệu" }))
+    await waitFor(() => expect(playSpy).toHaveBeenCalled())
+    expect(await screen.findByText("0:42")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Tạm dừng" }))
+    expect(pauseSpy).toHaveBeenCalled()
   })
 })

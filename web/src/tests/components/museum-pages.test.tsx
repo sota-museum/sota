@@ -73,7 +73,7 @@ describe("Four new museum visitor pages and souvenir strips", () => {
         "href",
         `/dat-ve?museum=${item.slug}`
       )
-      expect(screen.getByRole("link", { name: /Mở phòng 3D/i })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: "Xem hiện vật" })).toHaveAttribute(
         "href",
         `/tham-quan/${item.slug}`
       )

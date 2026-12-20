@@ -65,6 +65,9 @@ export function StudyControls({
         setCurrentTime(0)
       }
       await el.play()
+      if (version.current === n && Number.isFinite(el.duration) && el.duration > 0) {
+        setDuration(el.duration)
+      }
     } catch {
       if (version.current !== n) return
       const vi = window.speechSynthesis?.getVoices().find((v) => /^vi([-_]|$)/i.test(v.lang))
@@ -93,6 +96,7 @@ export function StudyControls({
   function replay() {
     const el = audio.current
     if (!el) return
+    const n = ++version.current
     stopSpeaking()
     el.currentTime = 0
     setCurrentTime(0)
@@ -100,6 +104,7 @@ export function StudyControls({
     setNotice("")
     play(true)
     void el.play().catch(() => {
+      if (version.current !== n) return
       play(false)
       setNotice("Không tải được bản đọc tiếng Việt. Vui lòng thử lại.")
     })
@@ -139,7 +144,19 @@ export function StudyControls({
           const nextDuration = event.currentTarget.duration
           if (Number.isFinite(nextDuration) && nextDuration > 0) setDuration(nextDuration)
         }}
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onDurationChange={(event) => {
+          const nextDuration = event.currentTarget.duration
+          if (Number.isFinite(nextDuration) && nextDuration > 0) setDuration(nextDuration)
+        }}
+        onCanPlay={(event) => {
+          const nextDuration = event.currentTarget.duration
+          if (Number.isFinite(nextDuration) && nextDuration > 0) setDuration(nextDuration)
+        }}
+        onTimeUpdate={(event) => {
+          setCurrentTime(event.currentTarget.currentTime)
+          const nextDuration = event.currentTarget.duration
+          if (Number.isFinite(nextDuration) && nextDuration > 0) setDuration(nextDuration)
+        }}
         onEnded={() => {
           play(false)
           if (audio.current && Number.isFinite(audio.current.duration)) {

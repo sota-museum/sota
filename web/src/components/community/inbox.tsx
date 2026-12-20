@@ -11,7 +11,7 @@ import { Face, type Kind, feelings } from "./reactions"
 type Activity = {
   target: string
   actor_id: string
-  name: string
+  name: string | null
   slug: string
   at: string
   kind: Kind | "reply"
@@ -203,7 +203,7 @@ export function Inbox({ close }: { close: () => void }) {
                 </span>
                 <div className="inbox-copy">
                   <p>
-                    <strong>{item.name}</strong>{" "}
+                    <strong>{item.name || "Hội viên Sota"}</strong>{" "}
                     {item.kind === "reply"
                       ? "đã trả lời bình luận của bạn."
                       : `đã thả “${feelings[item.kind][0]}” vào chia sẻ của bạn.`}

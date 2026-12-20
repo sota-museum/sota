@@ -202,7 +202,7 @@ describe("Editorial home sections and GalleryMasthead", () => {
     const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
     const { container, rerender } = render(<NaturalHistoryMuseum />)
     expect(screen.getByText("Miễn phí · Không cần vé")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /Mở phòng 3D/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Xem hiện vật" })).toHaveAttribute(
       "href",
       "/tham-quan/lich-su-tu-nhien"
     )

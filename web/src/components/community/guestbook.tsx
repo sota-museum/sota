@@ -204,6 +204,36 @@ export function Guestbook({
     return () => clearTimeout(timer)
   }, [fresh])
 
+  useEffect(() => {
+    if (threads.length === 0) return
+    function findAncestors(nodes: CommentNode[], targetId: string): string[] | null {
+      for (const node of nodes) {
+        if (node.id === targetId) return []
+        const below = findAncestors(node.replies, targetId)
+        if (below) return [node.id, ...below]
+      }
+      return null
+    }
+    function focusHashComment() {
+      const match = /^#binh-luan-([a-f0-9-]+)$/i.exec(window.location.hash)
+      if (!match) return
+      const targetId = match[1]
+      const ancestors = findAncestors(threads, targetId)
+      if (!ancestors) return
+      if (ancestors.length > 0) {
+        setUnfolded((prev) => {
+          const next = new Set(prev)
+          for (const id of ancestors) next.add(id)
+          return next
+        })
+      }
+      setFresh(targetId)
+    }
+    queueMicrotask(focusHashComment)
+    window.addEventListener("hashchange", focusHashComment)
+    return () => window.removeEventListener("hashchange", focusHashComment)
+  }, [threads])
+
   const visibleThreads = useMemo(
     () => filterThreads(threads, searchQuery, topicFilter, savedIds),
     [threads, searchQuery, topicFilter, savedIds]

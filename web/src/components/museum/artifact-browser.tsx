@@ -1,6 +1,7 @@
 "use client"
 
 import type { MuseumVisit } from "@/lib/museum-visit"
+import { getStudySlug } from "@/lib/study-links"
 import { STAMP_GOAL, recordVisit, useTourPassport } from "@/lib/tour-passport"
 import {
   ArrowDown,
@@ -16,6 +17,7 @@ import {
 import Image from "next/image"
 import Link from "next/link"
 import { type ReactNode, useEffect, useRef, useState } from "react"
+import { NarrationPlayer } from "../site/narration-player"
 import { SketchfabStage } from "./sketchfab-stage"
 import { ScaleFigure } from "./tour/scale-figure"
 import { TourStamp } from "./tour/stamp"
@@ -317,6 +319,17 @@ export function ArtifactBrowser({
               />
               <article className="sota-object-plaque" key={"plaque-" + active.id}>
                 <p className="sota-object-description">{active.description}</p>
+                {(() => {
+                  const studySlug = getStudySlug(room, active.id)
+                  return studySlug ? (
+                    <NarrationPlayer
+                      key={studySlug}
+                      slug={studySlug}
+                      name={active.name}
+                      story={active.description}
+                    />
+                  ) : null
+                })()}
                 <dl>
                   {active.facts.map(({ label, value }) => (
                     <div key={label}>

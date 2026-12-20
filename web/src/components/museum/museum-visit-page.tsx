@@ -73,9 +73,9 @@ export function MuseumVisitPage({
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <Link href={museum.tour} className="sota-link">
-                Mở phòng 3D <ArrowRight size={17} aria-hidden="true" />
+                Xem hiện vật <ArrowRight size={17} aria-hidden="true" />
               </Link>
-              <a href="#cam-nang" className="sota-link">
+              <a href="#cam-nang" className="sota-link sota-guide-jump">
                 Cẩm nang tham quan <ArrowDown size={17} aria-hidden="true" />
               </a>
             </div>

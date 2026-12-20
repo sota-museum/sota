@@ -477,6 +477,9 @@
 .sota-museum-opening :is(.sota-link, .gallery-lead) {
   color: #d5dce4;
 }
+.sota-museum-opening .sota-home-actions .sota-guide-jump {
+  flex-basis: 100%;
+}
 .sota-museum-opening .sota-link:hover {
   color: var(--sota-cream);
 }

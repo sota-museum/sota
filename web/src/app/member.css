@@ -1041,3 +1041,106 @@ html[data-sota-still] *::before {
   padding-inline: 8px;
   cursor: pointer;
 }
+.narration-inline {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.85rem 0.25rem;
+}
+.narration-inline[data-expanded="true"] {
+  padding: 0.6rem 0.75rem;
+  background: #fffdf8;
+  border: 1px solid #d7c7a4;
+  border-left: 3px solid #d4af37;
+  border-radius: 12px;
+}
+.narration-inline--compact {
+  margin-block: 0;
+}
+.narration-inline--compact[data-expanded="true"] {
+  width: 100%;
+}
+.narration-inline__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.narration-inline__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: #08162b;
+  border: 1px solid rgb(212 175 55 / 0.45);
+  color: #fff6e0;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s, border-color 0.18s;
+}
+.narration-inline__play:hover,
+.narration-inline__play[aria-pressed="true"] {
+  background: #102746;
+  color: #f4d689;
+  border-color: #d4af37;
+}
+.narration-inline__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d7c7a4;
+  color: #08162b;
+  cursor: pointer;
+}
+.narration-inline__icon:hover {
+  background: #f2ebd9;
+}
+.narration-inline select {
+  min-height: 2.15rem;
+  padding-inline: 0.45rem;
+  border-radius: 8px;
+  border: 1px solid #cdb27e;
+  background: #ffffff;
+  color: #08162b;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.narration-inline__bar {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) 2.4rem;
+  align-items: center;
+  gap: 0.55rem;
+}
+.narration-inline__bar input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(
+    to right,
+    #89621b 0%,
+    #d4af37 var(--pct, 0%),
+    #e5dfd1 var(--pct, 0%),
+    #e5dfd1 100%
+  );
+  cursor: pointer;
+}
+.narration-inline__bar input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #08162b;
+  border: 2px solid #f4d689;
+}
+.narration-inline small {
+  color: #7c3b20;
+  font-size: 0.8rem;
+}

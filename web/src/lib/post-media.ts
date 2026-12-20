@@ -45,13 +45,16 @@ export function splitMedia(value: string): {
   hostedKey?: string
   inlineBase64?: string
 } {
-  const remote = /\n?\[file:([a-f0-9-]{36}\/[a-f0-9-]{36}\.(webp|txt))\]$/.exec(value)
+  const remote = /\[file:([a-f0-9-]{36}\/[a-f0-9-]{36}\.(webp|txt))\]/.exec(value)
   if (remote) {
     const safeUrl = buildSafeHostedAttachmentUrl(remote[1])
     if (safeUrl) {
+      const before = value.slice(0, remote.index)
+      const after = value.slice(remote.index + remote[0].length)
+      const joined = `${before}\n${after}`.replace(/[ \t]*\n[ \t]*\n+/g, "\n").trim()
       return {
-        text: value.slice(0, remote.index),
-        media: remote[0].trim(),
+        text: joined,
+        media: remote[0],
         kind: remote[2] as MediaKind,
         url: safeUrl,
         hostedKey: remote[1],

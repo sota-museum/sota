@@ -30,9 +30,16 @@
   color: var(--sota-muted);
   line-height: 1.55;
 }
+.sota-guide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  margin-top: 0.65rem;
+}
 .sota-guide__highlights .sota-link {
-  min-height: 2.75rem;
-  margin-top: .2rem;
+  min-height: 2.35rem;
+  margin-top: 0;
 }
 .sota-guide__photo {
   display: block;
