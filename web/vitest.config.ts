@@ -58,6 +58,7 @@ export default defineConfig({
         "src/components/site/site-footer.tsx",
         "src/components/site/site-header.tsx",
         "src/components/site/scroll-reveal.tsx",
+        "src/components/site/study-controls.tsx",
         "src/components/home/museum-entrance.tsx",
         "src/components/home/object-of-the-day.tsx",
         "src/components/home/earth-timeline.tsx",

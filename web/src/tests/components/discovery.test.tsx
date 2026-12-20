@@ -125,7 +125,7 @@ describe("EarthTimeline", () => {
     expect(container.querySelector(".sota-timeline")).not.toHaveAttribute("data-pinned")
   })
 
-  it("pins on large screens so the page scroll moves through time", () => {
+  it("pins only on request on large screens so the page scroll moves through time", () => {
     vi.stubGlobal(
       "matchMedia",
       vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
@@ -134,6 +134,8 @@ describe("EarthTimeline", () => {
     vi.stubGlobal("scrollTo", scrollPage)
     const { container } = render(<EarthTimeline />)
     const section = container.querySelector(".sota-timeline") as HTMLElement
+    expect(section).not.toHaveAttribute("data-pinned")
+    fireEvent.click(screen.getByRole("button", { name: "Cuộn trang để du hành thời gian" }))
     expect(section).toHaveAttribute("data-pinned", "true")
     expect(section.style.getPropertyValue("--travel")).toBe("2000px")
     fireEvent.click(screen.getByRole("button", { name: "Tiến về hiện tại" }))
