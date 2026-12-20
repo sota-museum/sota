@@ -50,7 +50,7 @@ export default function TaiKhoanPage() {
   return (
     <Suspense fallback={<AccountLoading />}>
       <AccountContent />
-      <details className="gallery-wrap py-5">
+      <details open className="gallery-wrap py-5">
         <summary className="cursor-pointer">Lịch sử thử nghiệm trên thiết bị</summary>
         <DeviceDemoHistory />
       </details>

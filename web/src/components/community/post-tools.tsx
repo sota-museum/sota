@@ -1,5 +1,11 @@
 "use client"
-import { splitMedia } from "@/lib/post-media"
+
+import {
+  type MediaKind,
+  base64ToBlob,
+  buildSafeHostedAttachmentUrl,
+  splitMedia,
+} from "@/lib/post-media"
 import { Paperclip, Smile, Sticker, X } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
@@ -9,11 +15,12 @@ const emojis =
   "😍 🥹 👏 ❤️ ✨ 😊 🤩 😮 🔥 🚀 🦖 🐘 💎 🎨 🌸 🌙 📸 👍 😡 😠 🤬 😤 😭 😢 🥺 😔 😂 🤣 😅 😆 😁 😉 🥰 😘 🤗 😎 🤔 🙄 😱 😴 🤯 🤫 🫶 🙏 💔 💛 💙 🏛️".split(
     " "
   )
+
 function Emoji({ icon }: { icon: string }) {
   return (
     <Image
       unoptimized
-      src={"/emoji/" + icon.codePointAt(0)?.toString(16) + ".svg"}
+      src={`/emoji/${icon.codePointAt(0)?.toString(16)}.svg`}
       alt={icon}
       width={24}
       height={24}
@@ -21,13 +28,50 @@ function Emoji({ icon }: { icon: string }) {
     />
   )
 }
+
 const tokens = new RegExp(
-  "(?<!\\u200d)(\\[sota:[0-5]\\]|" + emojis.join("|") + ")(?!\\u200d|\\p{Emoji_Modifier})",
+  `(?<!\\u200d)(\\[sota:[0-5]\\]|${emojis.join("|")})(?!\\u200d|\\p{Emoji_Modifier})`,
   "gu"
 )
+
+function AttachmentView({
+  hostedKey,
+  inlineBase64,
+  kind,
+}: { hostedKey?: string; inlineBase64?: string; kind: MediaKind }) {
+  const [blobUrl, setBlobUrl] = useState("")
+  const hostedUrl = buildSafeHostedAttachmentUrl(hostedKey)
+
+  useEffect(() => {
+    if (hostedUrl || !inlineBase64) return
+    const blob = base64ToBlob(inlineBase64, kind)
+    if (!blob) return
+    const objectUrl = URL.createObjectURL(blob)
+    const frame = requestAnimationFrame(() => setBlobUrl(objectUrl))
+    return () => {
+      cancelAnimationFrame(frame)
+      URL.revokeObjectURL(objectUrl)
+    }
+  }, [hostedUrl, inlineBase64, kind])
+
+  const href = hostedUrl ?? blobUrl
+  if (!href) return null
+  const downloadName = kind === "webp" ? "Sota.webp" : "Sota.txt"
+
+  return (
+    <a href={href} download={downloadName} rel="noopener noreferrer">
+      {kind === "webp" && (
+        <Image unoptimized width={160} height={160} src={href} alt="Ảnh đính kèm" />
+      )}
+      Tải {kind === "webp" ? "ảnh" : "tệp TXT"}
+    </a>
+  )
+}
+
 export function PostBody({ content }: { content: string }) {
-  const { text, url, kind } = splitMedia(content)
-  if (!url && !text.match(tokens)) return text
+  const { text, kind, hostedKey, inlineBase64 } = splitMedia(content)
+  const hasAttachment = Boolean(kind && (hostedKey || inlineBase64))
+  if (!hasAttachment && !text.match(tokens)) return text
   return (
     <span className="sota-rich">
       {text
@@ -41,13 +85,8 @@ export function PostBody({ content }: { content: string }) {
             part
           )
         )}
-      {url && (
-        <a href={url} download={"Sota." + kind}>
-          {kind === "webp" && (
-            <Image unoptimized width={160} height={160} src={url} alt="Ảnh đính kèm" />
-          )}
-          Tải {kind === "webp" ? "ảnh" : "tệp TXT"}
-        </a>
+      {kind && (hostedKey || inlineBase64) && (
+        <AttachmentView hostedKey={hostedKey} inlineBase64={inlineBase64} kind={kind} />
       )}
     </span>
   )
@@ -94,21 +133,21 @@ export function PostTools({
         hidden
         accept="image/jpeg,image/png,image/webp,.txt"
         onChange={async (e) => {
-          const file = e.target.files?.[0]
+          const picked = e.target.files?.[0]
           e.target.value = ""
-          if (!file) return
-          const txt = file.type === "text/plain" || /\.txt$/i.test(file.name)
+          if (!picked) return
+          const txt = picked.type === "text/plain" || /\.txt$/i.test(picked.name)
           if (
-            !file.size ||
-            (!txt && !["image/png", "image/jpeg", "image/webp"].includes(file.type)) ||
-            file.size > (txt ? 256000 : 8388608)
+            !picked.size ||
+            (!txt && !["image/png", "image/jpeg", "image/webp"].includes(picked.type)) ||
+            picked.size > (txt ? 256000 : 8388608)
           ) {
             onError("Chọn ảnh JPG, PNG, WebP tối đa 8 MB hoặc TXT tối đa 256 KB.")
             return
           }
           onError("")
           attach("")
-          select(file)
+          select(picked)
         }}
       />
       {["Emoji", "Sticker"].map((label) => (
@@ -131,12 +170,7 @@ export function PostTools({
                 </button>
               ))
             : stamps.map((name, i) => (
-                <button
-                  key={name}
-                  type="button"
-                  title={name}
-                  onClick={() => insert("[sota:" + i + "]")}
-                >
+                <button key={name} type="button" title={name} onClick={() => insert(`[sota:${i}]`)}>
                   <Stamp id={i} />
                 </button>
               ))}
