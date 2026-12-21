@@ -162,7 +162,7 @@ jobs:
         with:
           fail-on-severity: high
           # Nếu Dependency Graph chưa bật, job vẫn pass để không block CI
-        continue-on-error: true
+        continue-on-error: false
 
   # ── 5. Security audit ────────────────────────────────────────────────────────
   security:
