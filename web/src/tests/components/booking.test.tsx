@@ -66,7 +66,7 @@ vi.mock("@/lib/api/client", async () => {
 })
 
 beforeEach(() => {
-  vi.setSystemTime(new Date("2026-12-21T15:00:00Z"))
+  vi.setSystemTime(new Date("2026-12-21T03:00:00Z"))
 })
 
 afterEach(() => {

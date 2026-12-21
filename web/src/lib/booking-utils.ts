@@ -1,6 +1,7 @@
 import type { Museum as ApiMuseum } from "@/lib/api/types"
 import { formatPrice, museums } from "@/lib/mock-data"
-import { type MuseumVisit, WASHINGTON_TIME_ZONE, museumPhotographs } from "@/lib/museum-visit"
+import { type MuseumVisit, museumPhotographs } from "@/lib/museum-visit"
+import { VIETNAM_TIME_ZONE } from "@/lib/visit-schedule"
 
 export type PassMuseum = {
   id?: string
@@ -131,25 +132,18 @@ export function buildVisitIcsContent({
     "VERSION:2.0",
     "PRODID:-//SOTA//Lich tham quan thu nghiem//VI",
     "BEGIN:VTIMEZONE",
-    `TZID:${WASHINGTON_TIME_ZONE}`,
+    `TZID:${VIETNAM_TIME_ZONE}`,
     "BEGIN:STANDARD",
-    "DTSTART:20071104T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
-    "TZOFFSETFROM:-0400",
-    "TZOFFSETTO:-0500",
+    "DTSTART:19700101T000000",
+    "TZOFFSETFROM:+0700",
+    "TZOFFSETTO:+0700",
     "END:STANDARD",
-    "BEGIN:DAYLIGHT",
-    "DTSTART:20070311T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
-    "TZOFFSETFROM:-0500",
-    "TZOFFSETTO:-0400",
-    "END:DAYLIGHT",
     "END:VTIMEZONE",
     "BEGIN:VEVENT",
     `UID:${uid}`,
     `DTSTAMP:${ymd}T000000Z`,
-    `DTSTART;TZID=${WASHINGTON_TIME_ZONE}:${dtStart}`,
-    `DTEND;TZID=${WASHINGTON_TIME_ZONE}:${dtEnd}`,
+    `DTSTART;TZID=${VIETNAM_TIME_ZONE}:${dtStart}`,
+    `DTEND;TZID=${VIETNAM_TIME_ZONE}:${dtEnd}`,
     `SUMMARY:${escapeCalendarText(`Tham quan bảo tàng · ${museumName}`)}`,
     `LOCATION:${escapeCalendarText(address)}`,
     `DESCRIPTION:${escapeCalendarText(`Mã vé vào cổng SOTA: ${code}. Vui lòng xuất trình mã QR tại quầy tiếp đón.`)}`,

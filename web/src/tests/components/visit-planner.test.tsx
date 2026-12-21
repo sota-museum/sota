@@ -50,3 +50,11 @@ it("links directly to SOTA booking and renders date-specific hours and pricing",
   fireEvent.click(days[1])
   expect(screen.queryByText(/Hôm nay mở lúc/)).not.toBeInTheDocument()
 })
+
+it("defaults to Vietnam today during Vietnam morning hours without marking it invalid", async () => {
+  vi.setSystemTime(new Date("2026-12-21T03:00:00Z"))
+  render(<VisitPlanner initialMuseum="hang-khong-vu-tru" />)
+  const date = screen.getByLabelText(/Ngày tham quan/)
+  await waitFor(() => expect(date).toHaveValue("2026-12-21"))
+  expect(screen.getByRole("status")).not.toHaveTextContent("Vui lòng chọn ngày hôm nay")
+})

@@ -168,7 +168,7 @@ export function ScheduleStep({
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-[13px] font-bold text-black">Chọn nhanh trong 7 ngày tới</p>
-          <span className="text-xs text-stone-500">Giờ Washington, D.C.</span>
+          <span className="text-xs text-stone-500">Giờ Việt Nam (UTC+7)</span>
         </div>
 
         <div className="sota-bk-day-strip mt-3">

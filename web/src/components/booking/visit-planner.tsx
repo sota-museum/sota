@@ -2,13 +2,13 @@
 
 import { useVisitClock } from "@/components/site/use-visit-clock"
 import { crowdHours, crowdSummary, crowdWord, getOpenState, museumAccents } from "@/lib/discovery"
+import { getMuseumHours, museumPhotographs, museumVisits } from "@/lib/museum-visit"
 import {
-  getMuseumHours,
-  getWashingtonDate,
-  museumPhotographs,
-  museumVisits,
-} from "@/lib/museum-visit"
-import { BOOKING_WINDOW_DAYS, getLatestVisitDate, getVisitSchedule } from "@/lib/visit-schedule"
+  BOOKING_WINDOW_DAYS,
+  getLatestVisitDate,
+  getVietnamDate,
+  getVisitSchedule,
+} from "@/lib/visit-schedule"
 import { ArrowRight, MapPin, Ticket } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -39,7 +39,7 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
   const [behind, setBehind] = useState<string | null>(null)
   const [requestedDate, setRequestedDate] = useState<string>()
   const now = useVisitClock()
-  const today = now ? getWashingtonDate(now) : ""
+  const today = now ? getVietnamDate(now) : ""
   const date = requestedDate ?? today
   const museum = museumVisits.find(({ slug }) => slug === selection) ?? museumVisits[0]
   const schedule = now ? getVisitSchedule(museum, date, now) : undefined
@@ -164,7 +164,7 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
               })}
             </div>
             <label className="sota-plan__date">
-              Ngày tham quan · giờ Washington, D.C.
+              Ngày tham quan · giờ Việt Nam (UTC+7)
               <input
                 type="date"
                 min={today}

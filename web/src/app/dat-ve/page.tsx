@@ -24,9 +24,9 @@ import {
   resolveInitialMuseumSlug,
 } from "@/lib/booking-utils"
 import { ticketSlotsByMuseum } from "@/lib/mock-data"
-import { getWashingtonDate, museumVisits } from "@/lib/museum-visit"
+import { museumVisits } from "@/lib/museum-visit"
 import { randomCode } from "@/lib/utils"
-import { getVisitSchedule } from "@/lib/visit-schedule"
+import { getVietnamDate, getVisitSchedule } from "@/lib/visit-schedule"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Check } from "lucide-react"
 import Image from "next/image"
@@ -68,7 +68,7 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
   const [selection, setSelection] = useState(initialMuseum)
   const [date, setDate] = useState("")
   const now = useVisitClock()
-  const today = now ? getWashingtonDate(now) : ""
+  const today = now ? getVietnamDate(now) : ""
   const [slot, setSlot] = useState<TimeSlot | null>(null)
   const [priceList, setPriceList] = useState<{
     museumId: string
@@ -219,7 +219,7 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
   function go(nextStep: number) {
     if (nextStep === 1) {
       if (!isSelectionValid(options, selection)) return
-      const currentDay = getWashingtonDate()
+      const currentDay = getVietnamDate()
       if (!date || date < currentDay) changeDate(currentDay)
     }
     setStep(nextStep)
