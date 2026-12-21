@@ -1,17 +1,25 @@
 import { TIME_SLOTS, type TimeSlot } from "@/lib/api/types"
-import {
-  type MuseumVisit,
-  WASHINGTON_TIME_ZONE,
-  getMuseumHours,
-  getWashingtonDate,
-} from "@/lib/museum-visit"
+import { type MuseumVisit, getMuseumHours } from "@/lib/museum-visit"
 
-const washingtonClock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: WASHINGTON_TIME_ZONE,
+export const VIETNAM_TIME_ZONE = "Asia/Ho_Chi_Minh"
+
+const vietnamDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: VIETNAM_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+})
+
+const vietnamClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: VIETNAM_TIME_ZONE,
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",
 })
+
+export function getVietnamDate(now = new Date()) {
+  return vietnamDate.format(now)
+}
 
 export function isVisitDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -41,12 +49,12 @@ export function getVisitSchedule(
   date: string,
   now: Date
 ): VisitSchedule {
-  const today = getWashingtonDate(now)
+  const today = getVietnamDate(now)
   if (!isVisitDate(date) || date < today) return { hours: null, slots: [], issue: "invalid" }
   if (date > getLatestVisitDate(today)) return { hours: null, slots: [], issue: "too_far" }
   const hours = museum ? getMuseumHours(museum, date) : null
   if (museum && !hours) return { hours: null, slots: [], issue: "closed" }
-  const cutoff = date === today ? washingtonClock.format(now) : ""
+  const cutoff = date === today ? vietnamClock.format(now) : ""
   const slots = TIME_SLOTS.filter((slot) => {
     const [start, end] = slot.split("-")
     return (!cutoff || start > cutoff) && (!hours || (start >= hours.opens && end <= hours.closes))
