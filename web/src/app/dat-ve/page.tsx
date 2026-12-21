@@ -23,8 +23,7 @@ import {
   museumFromApi,
   resolveInitialMuseumSlug,
 } from "@/lib/booking-utils"
-import { ticketSlotsByMuseum } from "@/lib/mock-data"
-import { museumVisits } from "@/lib/museum-visit"
+import { getWashingtonDate, museumVisits } from "@/lib/museum-visit"
 import { randomCode } from "@/lib/utils"
 import { getVietnamDate, getVisitSchedule } from "@/lib/visit-schedule"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
@@ -171,11 +170,10 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
     !museumId ||
     Boolean(currentPriceList && !currentPriceList.failed && !currentPriceList.tiers.length)
   const usesApi = Boolean(museumId && !canUseLocalTiers)
-  const demoPrice = visit ? (ticketSlotsByMuseum(visit.slug)[0]?.price ?? 0) : 0
   const tiers: BookingTier[] = canUseLocalTiers
     ? [
-        { id: "adult", name: "Vé người lớn", price: demoPrice },
-        { id: "child", name: "Vé trẻ em", price: Math.round(demoPrice / 2) },
+        { id: "adult", name: "Vé người lớn", price: 0 },
+        { id: "child", name: "Vé trẻ em", price: 0 },
       ]
     : (currentPriceList?.tiers ?? [])
 

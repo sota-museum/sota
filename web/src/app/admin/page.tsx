@@ -26,16 +26,7 @@ import { OrdersPageView } from "./components/orders-page"
 import { OverviewPage } from "./components/overview-page"
 import { ReportPageView } from "./components/report-page"
 
-type PageId =
-  | "home"
-  | "museum"
-  | "artifact"
-  | "ticket"
-  | "gate"
-  | "product"
-  | "order"
-  | "media"
-  | "report"
+type PageId = AdminKind | "home" | "gate" | "order" | "media" | "report"
 
 const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: "home", label: "Tổng quan" },
@@ -334,6 +325,13 @@ export default function AdminPortalPage() {
     return <AdminAccess store={adminStore} />
   }
 
+  const catalogPage =
+    page === "museum" || page === "artifact" || page === "ticket" || page === "product"
+      ? page
+      : null
+  const editorKind =
+    modalType === "create-museum" ? "museum" : modalType === "edit-item" ? catalogPage : null
+
   return (
     <div className="h-full font-sans text-[#202d2a]">
       {adminStore.saving && (
@@ -631,12 +629,9 @@ export default function AdminPortalPage() {
               />
             )}
 
-            {(page === "museum" ||
-              page === "artifact" ||
-              page === "ticket" ||
-              page === "product") && (
+            {catalogPage && (
               <CatalogPageView
-                page={page}
+                page={catalogPage}
                 museumId={museumId}
                 store={adminStore}
                 productQuery={productQuery}
@@ -766,9 +761,9 @@ export default function AdminPortalPage() {
       </div>
 
       {/* Modals */}
-      {(modalType === "edit-item" || modalType === "create-museum") && (
+      {editorKind && (
         <ItemEditorModal
-          kind={modalType === "create-museum" ? "museum" : (page as Exclude<AdminKind, "exhibit">)}
+          kind={editorKind}
           museumId={museumId}
           item={modalType === "create-museum" ? null : editingItem}
           store={adminStore}

@@ -138,7 +138,7 @@ const resources = {
   ticket: "ticket-types",
 } as const
 
-function catalogItem(kind: Exclude<AdminKind, "exhibit">, row: CatalogRow): AdminItem {
+function catalogItem(kind: AdminKind, row: CatalogRow): AdminItem {
   const fields: AdminFields = { description: row.description ?? "" }
   if (kind === "museum") {
     const m = row as Museum
@@ -162,7 +162,6 @@ function catalogItem(kind: Exclude<AdminKind, "exhibit">, row: CatalogRow): Admi
     museum: "museum_id" in row ? row.museum_id : row.id,
     name: row.name,
     fields,
-    links: [],
     status: "is_available" in row ? (row.is_available ? "available" : "unavailable") : row.status,
   }
 }
@@ -1381,7 +1380,6 @@ export class AdminBackendStore {
     status: string,
     fields: AdminFields
   ) {
-    if (kind === "exhibit") throw new Error("Backend chưa hỗ trợ triển lãm.")
     if (id || kind !== "museum") this.guard(museum)
 
     return this.write(async () => {

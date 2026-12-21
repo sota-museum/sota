@@ -22,7 +22,7 @@ export function CatalogPageView({
   onEditItem,
   onNotice,
 }: {
-  page: "museum" | "artifact" | "ticket" | "product"
+  page: AdminKind
   museumId: string
   store: AdminBackendStore
   productQuery: string
@@ -386,7 +386,7 @@ export function ItemEditorModal({
   onSaved,
   onOpenMediaForEntity,
 }: {
-  kind: Exclude<AdminKind, "exhibit">
+  kind: AdminKind
   museumId: string
   item: AdminItem | null
   store: AdminBackendStore
