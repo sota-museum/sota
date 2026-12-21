@@ -1,91 +1,126 @@
-# Sota (Space of the Art)
+# Space of the Arts
 
-**Nền tảng web cho cụm bảo tàng** — showcase hiện vật, tham quan online, đặt vé, mua quà lưu niệm, bản đồ cụm bảo tàng.
+> A museum cluster web platform — exhibit discovery, online tours, ticket booking, souvenir shop, and cluster map.
 
-> Đồ án môn học Nhập môn Công nghệ phần mềm.
+[![CI](https://github.com/sota-museum/sota/actions/workflows/ci.yml/badge.svg)](https://github.com/sota-museum/sota/actions/workflows/ci.yml)
+[![Vercel](https://img.shields.io/badge/deployed-vercel-black?logo=vercel)](https://sota-theta-orcin.vercel.app)
 
-## Bối cảnh dự án
+**Live:** [sota-theta-orcin.vercel.app](https://sota-theta-orcin.vercel.app)
 
-Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https://www.si.edu/openaccess) (21 bảo tàng tại Washington D.C., 5.1 triệu hiện vật số hóa, license CC0). Nghiệp vụ quản lý (triển lãm, vé, lưu niệm) do nhóm tự thiết kế, mô phỏng theo cách bảo tàng thật vận hành — tham khảo 2 ví dụ thật ở TPHCM: Bảo tàng Chứng tích Chiến tranh (đã có hệ thống bán vé online) và Bảo tàng Lịch sử TPHCM (đang thử nghiệm kho số hóa mở). Dự án không đại diện/hợp tác chính thức với Smithsonian hay bất kỳ bảo tàng nào — chỉ dùng dữ liệu mở công khai cho mục đích học tập.
+---
 
-## Trạng thái dự án
+## Overview
 
-🚧 Mới khởi tạo khung dự án.
+Space of the Arts (Sota) is a full-stack web platform for a fictional cluster of Smithsonian-affiliated museums. Artifact data is sourced from the [Smithsonian Open Access API](https://www.si.edu/openaccess) (21 museums in Washington D.C., 5.1 million digitized objects, CC0 license). Business logic — exhibitions, ticketing, souvenir orders — is designed by the team, modeled after real museum operations.
 
-- [x] Dựng khung Next.js + TypeScript + Tailwind + shadcn/ui
-- [x] Thiết lập schema PostgreSQL trong backend Express
-- [x] Cấu hình client Supabase (Auth + DB) và luồng đặt hàng thử nghiệm
-- [ ] Đồng bộ dữ liệu thật từ Smithsonian API
-- [ ] Các module CRUD + giao diện
+> Academic project — NMCNPM (Introduction to Software Engineering), Group 08. Not affiliated with the Smithsonian Institution.
 
-## Tính năng chính
+---
 
-**Phía khách tham quan**
-- Showcase hiện vật/tác phẩm (dữ liệu thật từ Smithsonian)
-- Tham quan online (gallery ảnh 360° đơn giản — không làm full kiểu Google Arts & Culture vì cần thiết bị chuyên dụng)
-- Đặt vé theo suất/ngày
-- Mua quà lưu niệm
-- Bản đồ cụm bảo tàng
-- Tài khoản: lưu tác phẩm yêu thích, xem lịch sử vé/đơn hàng
+## Tech Stack
 
-**Phía quản trị (CRUD cốt lõi)**
-- Quản lý bảo tàng, triển lãm, vé, sản phẩm lưu niệm, người dùng
+| Layer | Technology |
+|-------|------------|
+| Frontend | Next.js 16 (App Router) · React 19 · TypeScript 5 · Tailwind CSS · shadcn/ui |
+| Backend | Express.js · Drizzle ORM (`sota-backend` repo) |
+| Database | PostgreSQL via Supabase |
+| Auth | Supabase Auth |
+| Payment | VNPay Sandbox (optional) |
+| CI/CD | GitHub Actions → Vercel |
 
-## Công nghệ
+---
 
-- **Frontend/Backend**: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
-- **Database**: PostgreSQL qua Supabase, quản lý bằng Drizzle ORM trong backend Express
-- **Auth**: Supabase Auth
-- **Thanh toán**: SOTA mô phỏng xác nhận đơn và hóa đơn theo mặc định. Đơn lưu niệm dùng dữ liệu VND có thêm tùy chọn VNPay Sandbox khi được cấu hình. Cả hai luồng đều dùng cho thử nghiệm.
-- **Deploy**: Vercel
+## Features
 
-### VNPay Sandbox
+**Visitor-facing**
+- Artifact/artwork showcase powered by real Smithsonian data
+- Online gallery tours
+- Slot-based ticket booking with QR confirmation
+- Souvenir shop with cart and order history
+- Museum cluster map
 
-1. Trên backend SOTA, áp dụng migration VNPay cho cơ sở dữ liệu thử nghiệm và cấu hình `VNPAY_SANDBOX_TMN_CODE`, `VNPAY_SANDBOX_HASH_SECRET`, cùng `VNPAY_SANDBOX_RETURN_URL` trỏ đến `/gio-hang/ket-qua-vnpay` của frontend. Giữ khóa bí mật trên máy chủ.
-2. Cấu hình IPN trong VNPay Sandbox đến endpoint HTTPS công khai `/api/v1/payments/vnpay/ipn` của backend. Frontend đọc kết quả từ API đơn hàng sau khi IPN xác nhận.
-3. Đặt `NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED=true` và build lại frontend. Đăng nhập, thêm vật phẩm VND từ cửa hàng rồi chọn **Thanh toán qua VNPay Sandbox**. Nút **Xác nhận đơn thử nghiệm** vẫn dùng luồng mô phỏng.
-## Giỏ hàng và lịch sử thử nghiệm
+**Admin panel** (`/admin`)
+- Manage museums, exhibitions, tickets, products, and users
 
-- Giỏ lưu trong trình duyệt được kiểm tra khi mở lại; các dòng hợp lệ được giữ, dòng hỏng được bỏ qua và dữ liệu gốc được sao lưu cục bộ.
-- Khách có thể xem lại vé mẫu (QR, lịch tham quan) và đơn mẫu ở `/tai-khoan#thu-nghiem-tren-thiet-bi`, kể cả khi chưa đăng nhập. Dữ liệu này dùng chung trong cùng trình duyệt, không phải lịch sử tài khoản trên máy chủ.
-- Khi xác nhận đơn thử nghiệm dùng dữ liệu API bị mất phản hồi, chọn **Kiểm tra đơn trước**. Phiên xác nhận giữ nguyên mã giỏ và người nhận khi tải lại trang; backend cần hỗ trợ trả lại đơn đã tạo từ cùng mã giỏ. Không tạo giỏ mới cho một lần thử lại chưa rõ kết quả.
-- Kiểm thử giao diện phục hồi: `npm --prefix web run e2e -- cart-recovery.spec.ts --project=chromium`. Kiểm thử backend dùng PostgreSQL cô lập trong bộ nhớ, không cần chạy migration trên DB dùng chung.
+---
 
-## Bắt đầu phát triển
+## Getting Started
+
+### Prerequisites
+
+- Node.js 22+
+- A Supabase project (URL + anon key)
+- Backend running on port 3000 ([`sota-backend`](https://github.com/sota-museum/sota-backend))
+
+### Installation
 
 ```bash
 cd web
 npm install
-cp .env.example .env.local   # điền NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_API_URL
-npx next dev -p 3001         # cổng 3000 dành cho backend Express (sota-backend)
+cp .env.example .env.local
 ```
 
-Kiểm tra trước khi tạo PR: `npm run lint`, `npm run test:coverage`, `npm run build`, `npm run e2e` (Playwright tự chạy web ở cổng 3001).
+Fill in `.env.local`:
 
-## Cấu trúc thư mục
+```env
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+NEXT_PUBLIC_API_URL=http://localhost:3000
+```
+
+```bash
+npx next dev -p 3001   # port 3000 is reserved for the Express backend
+```
+
+Open [http://localhost:3001](http://localhost:3001).
+
+---
+
+## Project Structure
 
 ```
 sota/
-├── docs/                   # Tài liệu nhóm (kế hoạch, phân công, nhật ký)
-└── web/                    # Frontend Next.js (chạy mọi lệnh npm trong thư mục này)
-    ├── e2e/                # Kiểm thử Playwright
+├── docs/                   # Team docs (planning, assignments, worklog)
+└── web/                    # Next.js frontend (run all npm commands here)
+    ├── e2e/                # Playwright end-to-end tests
     └── src/
-        ├── app/            # Route Next.js (App Router)
+        ├── app/            # Next.js routes (App Router)
         ├── components/     # auth, booking, home, museum, shop, site
-        ├── lib/            # Dữ liệu bảo tàng, giỏ hàng, client API, supabase/
-        ├── tests/          # Kiểm thử Vitest
-        └── proxy.ts        # Làm mới phiên Supabase trước mỗi request
+        ├── lib/            # Museum data, cart, API client, supabase/
+        └── tests/          # Vitest unit tests
 ```
 
-Backend Express (Drizzle + Supabase) nằm ở repo riêng `sota-backend`.
+---
 
-Quy ước cấu trúc thư mục & tài liệu chi tiết hơn (mỗi thư mục con cần README riêng khi thêm module): xem `CONTRIBUTING.md`.
+## Development Workflow
 
+Before opening a PR, verify all checks pass locally:
 
-## Chạy admin 
-
+```bash
+npm run lint          # ESLint + Biome
+npm run check         # Biome format check
+npx tsc --noEmit      # TypeScript
+npm run test:coverage # Vitest
+npm run build         # Next.js production build
+npm run e2e           # Playwright (auto-starts dev server on port 3001)
 ```
-npm --prefix web run dev
-```
 
-và mở `http://localhost:3000/admin`
+CI runs the same checks on every PR. Merging requires all checks green + 1 reviewer approval.
+
+---
+
+## Payment Integration (VNPay Sandbox)
+
+VNPay is opt-in. To enable:
+
+1. Apply the VNPay migration on the backend database and set `VNPAY_SANDBOX_TMN_CODE`, `VNPAY_SANDBOX_HASH_SECRET`, and `VNPAY_SANDBOX_RETURN_URL` (pointing to `/gio-hang/ket-qua-vnpay` on the frontend). Keep secrets server-side only.
+2. Configure IPN in the VNPay Sandbox dashboard to call the backend's public HTTPS endpoint `/api/v1/payments/vnpay/ipn`.
+3. Set `NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED=true` and rebuild the frontend.
+
+The **Confirm test order** button uses the simulated flow and is always available regardless of VNPay configuration.
+
+---
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for branch naming, commit conventions, and code style guidelines.
