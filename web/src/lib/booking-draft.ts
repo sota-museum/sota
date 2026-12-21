@@ -1,7 +1,7 @@
 import { TIME_SLOTS, type TimeSlot } from "@/lib/api/types"
 import { isVisitDate } from "@/lib/visit-schedule"
 
-export const BOOKING_RESUME_PATH = "/dat-ve?mode=demo&resume=1"
+export const BOOKING_RESUME_PATH = "/dat-ve?resume=1"
 export const BOOKING_SIGN_IN_PATH = `/dang-nhap?next=${encodeURIComponent(BOOKING_RESUME_PATH)}`
 const STORAGE_KEY = "sota_booking_draft"
 const DRAFT_LIFETIME_MS = 60 * 60 * 1000

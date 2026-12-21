@@ -9,7 +9,7 @@ import {
   museumVisits,
 } from "@/lib/museum-visit"
 import { BOOKING_WINDOW_DAYS, getLatestVisitDate, getVisitSchedule } from "@/lib/visit-schedule"
-import { ArrowRight, ArrowUpRight, MapPin, Ticket } from "lucide-react"
+import { ArrowRight, MapPin, Ticket } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { type CSSProperties, useState } from "react"
@@ -43,7 +43,6 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
   const date = requestedDate ?? today
   const museum = museumVisits.find(({ slug }) => slug === selection) ?? museumVisits[0]
   const schedule = now ? getVisitSchedule(museum, date, now) : undefined
-  const timedEntry = "timedEntry" in museum && museum.timedEntry
   const photo = museumPhotographs[museum.slug]
   const accent = museumAccents[museum.slug]
 
@@ -127,11 +126,7 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
                     />
                   </span>
                   <span className="sota-plan__museum-name">{option.name}</span>
-                  <span className="sota-plan__museum-entry">
-                    {"timedEntry" in option && option.timedEntry
-                      ? "Cần vé theo giờ"
-                      : "Vào thẳng, không cần vé"}
-                  </span>
+                  <span className="sota-plan__museum-entry">{option.entry}</span>
                 </label>
               ))}
             </div>
@@ -141,7 +136,6 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
             <h2 id="visit-date-title">
               <span aria-hidden="true">2</span> Ngày nào?
             </h2>
-            {/* biome-ignore lint/a11y/useSemanticElements: a fieldset here would nest a second legend inside the step */}
             <div
               className="sota-plan__days"
               role="group"
@@ -253,10 +247,13 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
             </div>
           </dl>
 
-          <a href={museum.official} className="gallery-action sota-bk-btn-primary">
-            {timedEntry ? "Lấy vé miễn phí trên Smithsonian" : "Xem hướng dẫn tham quan"}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+          <Link
+            href={`/dat-ve?museum=${museum.slug}`}
+            className="gallery-action sota-bk-btn-primary"
+          >
+            Đặt vé tham quan
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
           <div className="sota-plan__more">
             <Link href={museum.detail} className="sota-link">
               Xem trang bảo tàng <ArrowRight size={16} aria-hidden="true" />
@@ -266,18 +263,6 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
             </Link>
           </div>
         </section>
-      </div>
-
-      <div className="sota-bk-wrap">
-        <div className="sota-plan__note">
-          <p>SOTA là đồ án. Vé thử nghiệm dùng để xem quy trình và mã QR minh họa.</p>
-          <Link
-            href={`/dat-ve?mode=demo&museum=${museum.slug}`}
-            className="gallery-link inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-          >
-            Thử quy trình đặt vé
-          </Link>
-        </div>
       </div>
     </div>
   )

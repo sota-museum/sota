@@ -175,7 +175,7 @@ describe("Editorial home sections and GalleryMasthead", () => {
       "href",
       "/dat-ve"
     )
-    expect(screen.getAllByText(/Miễn phí · Cần vé theo giờ/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Từ 90\.000 ₫ · Đặt vé theo khung giờ/).length).toBeGreaterThan(0)
     expect(container.querySelector("canvas, iframe")).toBeNull()
     const entrance = screen.getByRole("button", { name: /Bước vào phòng tranh/i })
     expect(entrance).toHaveAttribute("aria-expanded", "false")
@@ -201,7 +201,7 @@ describe("Editorial home sections and GalleryMasthead", () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined)
     const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
     const { container, rerender } = render(<NaturalHistoryMuseum />)
-    expect(screen.getByText("Miễn phí · Không cần vé")).toBeInTheDocument()
+    expect(screen.getByText("Từ 80.000 ₫ · Đặt vé trực tuyến")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Xem hiện vật" })).toHaveAttribute(
       "href",
       "/tham-quan/lich-su-tu-nhien"
@@ -225,7 +225,7 @@ describe("Editorial home sections and GalleryMasthead", () => {
     fireEvent.click(screen.getByRole("button", { name: "Phát đoạn phim" }))
     expect(await screen.findByText(/Chưa phát được/)).toBeInTheDocument()
     rerender(<AirAndSpaceMuseum />)
-    expect(screen.getByRole("link", { name: /Đặt vé theo giờ/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Đặt vé tham quan/ })).toHaveAttribute(
       "href",
       "/dat-ve?museum=hang-khong-vu-tru"
     )

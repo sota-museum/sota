@@ -200,7 +200,7 @@ test("opens a newly created local booking in the device ticket history", async (
   await page.route("**/api/v1/**", (route) =>
     route.fulfill({ json: { data: [] }, headers: { "Access-Control-Allow-Origin": "*" } })
   )
-  await page.goto("/dat-ve?mode=demo&museum=lich-su-tu-nhien")
+  await page.goto("/dat-ve?museum=lich-su-tu-nhien")
   await page
     .getByRole("button", { name: "Chọn ngày và giờ" })
     .filter({ visible: true })
@@ -216,7 +216,7 @@ test("opens a newly created local booking in the device ticket history", async (
     .filter({ visible: true })
     .first()
     .click()
-  await expect(page.getByText("Vé thử nghiệm đã sẵn sàng.", { exact: true })).toBeVisible()
+  await expect(page.getByText("Vé điện tử đã sẵn sàng.", { exact: true })).toBeVisible()
   await capture(page, info, "booking-confirmed")
   await page.getByRole("link", { name: /Xem vé/ }).click()
   await expect(page.getByRole("button", { name: /Xem vé mẫu BK-/ })).toBeVisible()

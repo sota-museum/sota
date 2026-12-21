@@ -137,7 +137,7 @@ export function MuseumQuiz() {
               <p>
                 {frontRunner
                   ? `Đang nghiêng về: ${frontRunner.name}`
-                  : "Sáu bảo tàng trên National Mall đều mở cửa miễn phí."}
+                  : "Chọn vài gợi ý để Sota tìm bảo tàng phù hợp nhất cho chuyến đi của bạn."}
               </p>
             </div>
           )}
@@ -167,9 +167,7 @@ export function MuseumQuiz() {
               </div>
               <div className="sota-quiz__actions">
                 <Link href={`/dat-ve?museum=${winner.slug}`} className="gallery-action">
-                  {"timedEntry" in winner && winner.timedEntry
-                    ? "Đặt vé theo giờ"
-                    : "Lên lịch tham quan"}
+                  Đặt vé tham quan
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link href={winner.detail} className="sota-quiz__link">

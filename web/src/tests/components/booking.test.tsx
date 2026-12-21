@@ -126,7 +126,7 @@ describe("Booking steps guards", () => {
     const { rerender } = render(
       <ConfirmStep receipt={{ code: "BK-DEMO", total: 0, demo: true }} onReset={vi.fn()} />
     )
-    expect(screen.getByText(/Vé thử nghiệm chỉ lưu cục bộ/i)).toBeInTheDocument()
+    expect(screen.getByText(/Vé tạm chỉ lưu cục bộ/i)).toBeInTheDocument()
     expect(screen.queryByText(/Hồ sơ cá nhân/i)).not.toBeInTheDocument()
 
     rerender(
@@ -141,7 +141,7 @@ describe("Booking steps guards", () => {
 
 describe("DatVePage end-to-end flow", () => {
   it("selects the museum from a booking link and enables the next step", async () => {
-    window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=hang-khong-vu-tru")
+    window.history.replaceState({}, "", "/dat-ve?museum=hang-khong-vu-tru")
     museumsListMock.mockResolvedValue({ data: [] })
     render(<DatVePage />)
     await waitFor(() => {
@@ -197,7 +197,7 @@ describe("DatVePage end-to-end flow", () => {
   }
 
   it("completes booking flow, disables step rail while submitting, and supports ICS + copy", async () => {
-    window.history.replaceState({}, "", "/dat-ve?mode=demo")
+    window.history.replaceState({}, "", "/dat-ve")
     useApiMuseum()
 
     let resolveCreate: ((value: unknown) => void) | undefined
@@ -260,7 +260,7 @@ describe("DatVePage end-to-end flow", () => {
   it("restores the complete selection after the sign-in redirect", async () => {
     useApiMuseum()
     ticketOrderCreateMock.mockRejectedValueOnce(new ApiClientError("unauthorized", "Sign in", 401))
-    window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=lich-su-tu-nhien")
+    window.history.replaceState({}, "", "/dat-ve?museum=lich-su-tu-nhien")
     const { unmount } = render(<DatVePage />)
     const advance = within(screen.getByRole("complementary")).getByRole("button", {
       name: "Chọn ngày và giờ",
@@ -316,7 +316,7 @@ describe("DatVePage end-to-end flow", () => {
       .mockReset()
       .mockRejectedValueOnce(new Error("service unavailable"))
       .mockResolvedValueOnce({ data: [] })
-    window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=lich-su-tu-nhien")
+    window.history.replaceState({}, "", "/dat-ve?museum=lich-su-tu-nhien")
     render(<DatVePage />)
     const advance = within(screen.getByRole("complementary")).getByRole("button", {
       name: "Chọn ngày và giờ",
@@ -324,10 +324,10 @@ describe("DatVePage end-to-end flow", () => {
     await waitFor(() => expect(advance).toBeEnabled())
     fireEvent.click(advance)
     fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }))
-    expect(await screen.findByText(/SOTA sẽ dùng vé mẫu/)).toBeInTheDocument()
+    expect(await screen.findByText(/SOTA tạm hiển thị hạng vé mẫu ngoại tuyến/)).toBeInTheDocument()
     await chooseVisitDate()
     fireEvent.click(await screen.findByRole("button", { name: "Xác nhận đặt vé" }))
-    expect(await screen.findByText("Vé thử nghiệm đã sẵn sàng.")).toBeInTheDocument()
+    expect(await screen.findByText("Vé điện tử đã sẵn sàng.")).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem("sota_tickets") ?? "[]")).toHaveLength(1)
     expect(ticketOrderCreateMock).not.toHaveBeenCalled()
   })

@@ -8,7 +8,6 @@ import {
   TierStep,
 } from "@/components/booking/booking-steps"
 import { type PassReceipt, TicketPassPreview } from "@/components/booking/ticket-pass-preview"
-import { VisitPlanner } from "@/components/booking/visit-planner"
 import { useVisitClock } from "@/components/site/use-visit-clock"
 import { ApiClientError, api } from "@/lib/api/client"
 import type { TimeSlot } from "@/lib/api/types"
@@ -31,7 +30,6 @@ import { getVisitSchedule } from "@/lib/visit-schedule"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Check } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 import "@/components/booking/booking-editorial.css"
@@ -42,11 +40,8 @@ const museumOrder = new Map<string, number>(museumVisits.map(({ slug }, index) =
 function BookingRoute() {
   const params = useSearchParams()
   const museum = resolveInitialMuseumSlug(params.get("museum"))
-  if (params.get("mode") === "demo") {
-    const resume = params.get("resume") === "1"
-    return <BookingDemo key={`${museum}:${resume}`} initialMuseum={museum} resume={resume} />
-  }
-  return <VisitPlanner key={museum} initialMuseum={museum} />
+  const resume = params.get("resume") === "1"
+  return <BookingFlow key={`${museum}:${resume}`} initialMuseum={museum} resume={resume} />
 }
 
 export default function DatVePage() {
@@ -55,7 +50,7 @@ export default function DatVePage() {
       fallback={
         <div className="sota-bk-root">
           <p className="sota-bk-wrap py-12" role="status">
-            Đang mở lịch tham quan…
+            Đang mở trang đặt vé…
           </p>
         </div>
       }
@@ -65,7 +60,7 @@ export default function DatVePage() {
   )
 }
 
-function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume: boolean }) {
+function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume: boolean }) {
   const reduceMotion = useReducedMotion()
   const [step, setStep] = useState(0)
   const [options, setOptions] = useState<PassMuseum[]>(DEFAULT_MUSEUMS)
@@ -110,7 +105,7 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
       const draft = readBookingDraft()
       if (!draft) {
         setResumeNotice(
-          "Phiên đặt vé thử đã hết hạn hoặc không thể khôi phục. Bạn có thể bắt đầu lại."
+          "Phiên đặt vé trước đã hết hạn hoặc không thể khôi phục. Bạn có thể chọn lại lịch mới."
         )
         return
       }
@@ -388,7 +383,7 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
     "Chọn bảo tàng điểm đến",
     "Chọn ngày và khung giờ",
     "Chọn loại vé & số lượng",
-    "Vé thử nghiệm đã sẵn sàng",
+    "Vé điện tử đã sẵn sàng",
   ]
 
   const passPrimaryAction =
@@ -419,17 +414,12 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
           <div className="sota-bk-hero-grid gallery-enter" data-enter>
             <div>
               <h1 className="sota-bk-title">
-                Đặt vé <em>thử nghiệm</em>
+                Đặt vé <em>tham quan</em>
               </h1>
               <p className="sota-bk-lead">
-                Khám phá quy trình đặt vé của SOTA. Mã QR chỉ dùng để minh họa.
+                Chọn bảo tàng, ngày giờ và loại vé trực tuyến. Vé điện tử kèm mã QR được phát hành
+                ngay sau khi xác nhận.
               </p>
-              <Link
-                href={`/dat-ve${visit ? `?museum=${encodeURIComponent(visit.slug)}` : ""}`}
-                className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#fff4e7] underline underline-offset-4 hover:text-white"
-              >
-                Xem giờ mở cửa và lối vào
-              </Link>
             </div>
             <div className="sota-bk-hero-window" aria-hidden="true">
               <Image

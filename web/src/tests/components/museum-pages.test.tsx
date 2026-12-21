@@ -69,7 +69,7 @@ describe("Four new museum visitor pages and souvenir strips", () => {
     for (const item of cases) {
       const { unmount } = render(<item.Component />)
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(item.title)
-      expect(screen.getByRole("link", { name: /Lên lịch tham quan/i })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: /Đặt vé tham quan/i })).toHaveAttribute(
         "href",
         `/dat-ve?museum=${item.slug}`
       )
