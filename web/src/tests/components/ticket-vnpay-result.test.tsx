@@ -142,4 +142,3 @@ it("rejects missing references and non-VNPay ticket orders", async () => {
   open(`?order=${id}`)
   expect(await screen.findByRole("alert")).toHaveTextContent("Chưa xem được trạng thái vé")
 })
-

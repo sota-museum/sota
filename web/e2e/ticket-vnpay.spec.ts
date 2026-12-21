@@ -118,4 +118,3 @@ test("starts VNPay ticket checkout and displays the QR pass after confirmation",
   await expect(page.getByText(/TKT-SANDBOX-1/)).toBeVisible()
   await expect(page.getByText("ENT-SANDBOX-1")).toBeVisible()
 })
-
