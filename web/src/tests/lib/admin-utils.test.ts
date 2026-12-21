@@ -105,7 +105,6 @@ describe("admin-utils stats normalization, error mapping, and product filtering"
       name,
       status: "published",
       fields: { code, price: "50000", stock, description: "" },
-      links: [],
     })
 
     const products = Array.from({ length: 25 }, (_, i) =>

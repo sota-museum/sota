@@ -31,7 +31,7 @@ Base: `<express-server-origin>/api/v1` (Auth endpoints are on Supabase: `https:/
 - IDs are UUIDs; timestamps are ISO 8601 UTC; dates are `YYYY-MM-DD`; money is a decimal string/number in VND (`numeric(12, 2)`).
 - Missing or invalid token → `401`; insufficient role or museum membership → `403`; missing or invisible resource → `404`; unique/FK conflict → `409`; validation or business rule failure → `400`; payload or file size exceeds limit → `413`.
 - Error shape: `{"error": {"code": "<error_token>", "message": "<human_readable_message>", "details"?: ...}}`. Clients branch on `error.code`, not on `error.message`.
-- Clients never send `user_id`, `created_at`, `updated_at`, `created_by`, generated columns (`line_total`, `total_amount`), `payment_status`, `entry_code`, or `shipping_fee`.
+- Clients never send `user_id`, `created_at`, `updated_at`, `completed_at`, `created_by`, generated columns (`line_total`, `total_amount`), `payment_status`, `entry_code`, or `shipping_fee`.
 
 ## 2. Auth endpoints (Supabase Auth)
 
@@ -98,6 +98,7 @@ Admin reads include `draft` and `archived` rows for managed museums:
 | GET | `/api/v1/admin/museums/:museumId/ticket-types` | admin | Including unavailable types |
 | POST | `/api/v1/admin/museums/:museumId/ticket-types` | admin | `{name, description?, price, is_available?}` |
 | PATCH | `/api/v1/admin/ticket-types/:id` | admin | Including `price`, `is_available` |
+| GET | `/api/v1/admin/media` | admin | Requires `museum_id` (UUID). Optional filters are `entity_type` (`artifact` or `souvenir`) and `entity_id` (UUID). Accepts `limit` and `offset`. |
 | POST | `/api/v1/admin/media` | admin | `multipart/form-data`: `file` + `{museum_id, entity_type, entity_id, media_type, sort_order?, is_primary?}` |
 | PATCH | `/api/v1/admin/media/:id` | admin | `{sort_order?, is_primary?}` |
 | DELETE | `/api/v1/admin/media/:id` | admin | Deletes `media_assets` row + best-effort Storage object deletion |
@@ -105,6 +106,29 @@ Admin reads include `draft` and `archived` rows for managed museums:
 - Catalog rows (`museums`, `artifacts`, `souvenir_products`, `ticket_types`) are archived via `PATCH` (`status: "archived"` or `is_available: false`), never hard-deleted. No DELETE endpoints exist for them.
 - `museum_id` cannot be changed after creation. `created_by` is set server-side from the authenticated user.
 - Price/stock edits do not affect existing orders or their snapshots.
+
+### Admin media list
+
+`GET /api/v1/admin/media` returns `{data, pagination: {limit, offset, total}}`. The list includes assets attached to draft and archived catalog items. Each asset has an `entity_name` field that is `null` when the target name is unavailable. Rows are ordered by `sort_order` ascending, `created_at` descending, then `id` ascending. Invalid query parameters return `400 validation_error`, insufficient museum access returns `403 not_museum_admin`, and a missing museum returns `404 not_found`.
+
+### Museum statistics
+
+| Method | Path | Who | Query |
+|---|---|---|---|
+| GET | `/api/v1/admin/museums/:museumId/stats` | admin | Optional `from` and `to` |
+| GET | `/api/v1/admin/museums/:museumId/stats/report` | admin | Optional `from`, `to`, `kind` (`ticket` by default, or `shop`), `limit`, and `offset` |
+
+Both endpoints use inclusive `YYYY-MM-DD` dates in `Asia/Ho_Chi_Minh`. `to` defaults to today in that timezone and `from` defaults to 29 days before `to`. Invalid parameters return `400 validation_error` and a reversed date range returns `400 invalid_date_range`. The endpoints return `401 unauthorized` without valid authentication, `403 not_museum_admin` without museum access, and `404 not_found` for a missing museum.
+
+- **Overview.** `/stats` returns `{data: {museum_id, from, to, timezone, currency, summary, daily, hourly?}}`. The paid-order totals use the order creation date. `summary` contains `tickets_sold`, `ticket_orders_paid`, `ticket_revenue`, `shop_orders_paid`, `shop_revenue`, and `pending_shop_orders`. Revenue sums `total_amount` for each order kind. The pending count includes all current `confirmed` shop orders in the museum. The `daily` series lists dates with activity and includes ticket quantity, ticket and shop order counts, and revenue for each order kind. A single-day range adds 24 hourly ticket buckets with `hour` (0–23), `tickets_sold`, and `ticket_revenue`, including zeros for empty hours.
+- **Detailed report.** `/stats/report` returns `{data: {kind, from, to, timezone, limit, offset, total, revenue, daily, rows, …}}`. Pagination applies to `rows` and uses the defaults in §1. Revenue and the daily `{date, revenue}` series cover the full period. Amounts are decimal strings in VND and an empty period has revenue of `"0.00"`.
+
+| Report kind | Period and totals | Row fields |
+|---|---|---|
+| `ticket` | Paid ticket orders by `created_at`. `total` counts ticket lines. The response adds `tickets_sold` and `by_type` entries with `id`, `name`, `quantity`, and `lines`. | `id`, `order_id`, `created_at`, `ticket_type_name`, `quantity`, `line_total` |
+| `shop` | Paid, completed shop orders by `completed_at`. `total` counts orders. Revenue sums `subtotal`, with `shipping_fee` returned separately in each row. `missing_delivery_date` counts paid, completed orders with a null completion timestamp across the museum. | `id`, `completed_at`, `subtotal`, `shipping_fee` |
+
+The delivered shop report requires the `public.shop_orders.completed_at` column. Express sets it when fulfillment moves to `completed`.
 
 ## 6. Carts
 
@@ -150,7 +174,7 @@ No direct POST/PATCH/DELETE on invoices or order totals.
 | GET | `/api/v1/shop-orders/:id` | owner / museum admin | Order detail with items and invoice |
 | POST | `/api/v1/shop-orders/:id/cancel` | owner / museum admin | Allowed while `confirmed` and before `shipped`. Sets `cancelled` and restores `stock_quantity`; no refund. |
 | GET | `/api/v1/admin/museums/:museumId/shop-orders` | admin | Fulfillment queue for managed museum (filterable by `status`) |
-| PATCH | `/api/v1/admin/shop-orders/:id/fulfillment` | admin | Body: `{status: "shipped" \| "completed"}`. Allows `confirmed → shipped → completed`. |
+| PATCH | `/api/v1/admin/shop-orders/:id/fulfillment` | admin | Body: `{status: "shipped" \| "completed"}`. Allows `confirmed → shipped → completed` and records `completed_at` on completion. |
 
 `POST /api/v1/carts/:cartId/checkout` error codes: `cart_not_found`, `cart_not_active`, `cart_empty`, `product_unavailable`, `out_of_stock`.
 
