@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 test("renders the primary booking flow with live museum selection and no external redirect", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date("2026-12-21T15:00:00Z"))
+  await page.clock.setFixedTime(new Date("2026-12-21T03:00:00Z"))
   await page.route("**/api/v1/**", async (route) => {
     const headers = {
       "Access-Control-Allow-Origin": "*",
@@ -69,7 +69,7 @@ test("renders the primary booking flow with live museum selection and no externa
 test("restores an API-backed booking with live VND pricing after returning from sign-in", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date("2026-12-21T15:00:00Z"))
+  await page.clock.setFixedTime(new Date("2026-12-21T03:00:00Z"))
   await page.route("**/api/v1/**", async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname

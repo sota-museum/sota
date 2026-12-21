@@ -196,7 +196,7 @@ test("retries the same checkout after losing the response and reloading the page
 })
 
 test("opens a newly created local booking in the device ticket history", async ({ page }, info) => {
-  await page.clock.setFixedTime(new Date("2026-12-21T15:00:00Z"))
+  await page.clock.setFixedTime(new Date("2026-12-21T03:00:00Z"))
   await page.route("**/api/v1/**", (route) =>
     route.fulfill({ json: { data: [] }, headers: { "Access-Control-Allow-Origin": "*" } })
   )
