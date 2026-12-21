@@ -67,10 +67,10 @@ export function TicketPassPreview({
 }) {
   const confirmed = step === 3 && Boolean(receipt)
   return (
-    <aside aria-label="Bản xem trước vé thử nghiệm" className="sota-pass-aside">
+    <aside aria-label="Bản xem trước vé điện tử" className="sota-pass-aside">
       <div className="sota-pass" data-issued={confirmed}>
         <div className="sota-pass-head">
-          <span>Vé thử nghiệm</span>
+          <span>Vé điện tử SOTA</span>
           <span className="text-[#ffdfce]">
             {confirmed ? "Đã cấp vé" : `Bước ${step + 1} trên 4`}
           </span>
@@ -145,7 +145,7 @@ export function TicketPassPreview({
             )}
 
             <div className="flex items-baseline justify-between border-t border-[#e5e5e5] pt-2.5">
-              <span className="text-[13px] font-bold text-black">Tổng mô phỏng</span>
+              <span className="text-[13px] font-bold text-black">Tổng thanh toán</span>
               <span className="font-heading text-2xl font-semibold text-black">
                 {step >= 2 || totalTickets > 0 ? totalFormatted : "—"}
               </span>
@@ -157,7 +157,9 @@ export function TicketPassPreview({
           {confirmed && receipt ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="sota-pass-stamp">BẢN THỬ NGHIỆM</span>
+                <span className="sota-pass-stamp">
+                  {receipt.demo ? "LƯU TẠM TRÊN MÁY" : "ĐÃ XÁC NHẬN"}
+                </span>
                 {receipt.invoice && (
                   <span className="font-mono text-[11px] font-semibold text-stone-600">
                     {receipt.invoice}
@@ -170,7 +172,7 @@ export function TicketPassPreview({
                   <EntryQr value={receipt.code} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-stone-500">Mã vé thử nghiệm</p>
+                  <p className="text-xs text-stone-500">Mã vé vào cổng</p>
                   <p className="mt-0.5 break-all font-mono text-base font-bold tracking-wider text-black">
                     {receipt.code}
                   </p>
@@ -219,7 +221,7 @@ export function TicketPassPreview({
                 <div className="flex items-center gap-2.5">
                   <Ticket className="size-4 shrink-0 text-[#525252]" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-bold text-black">Mã QR minh họa</p>
+                    <p className="text-xs font-bold text-black">Mã QR vào cổng</p>
                     <p className="text-xs text-stone-500">Có ngay sau khi bạn xác nhận ở bước 3.</p>
                   </div>
                 </div>

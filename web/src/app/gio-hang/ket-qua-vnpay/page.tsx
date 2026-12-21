@@ -146,30 +146,30 @@ function PaymentResult({ orderId }: { orderId: string }) {
       )
     case "paid":
       return (
-        <ContentState state="success" title="VNPay Sandbox đã xác nhận" action={history}>
-          {result.invoice ? `Hóa đơn thử nghiệm ${result.invoice}. ` : ""}Giao dịch dùng môi trường
-          thử nghiệm, không thu tiền thật.
+        <ContentState state="success" title="Thanh toán VNPay thành công" action={history}>
+          {result.invoice ? `Hóa đơn ${result.invoice}. ` : ""}Cảm ơn bạn đã mua sắm tại cửa hàng
+          bảo tàng SOTA.
         </ContentState>
       )
     case "failed":
       return (
         <ContentState
           state="error"
-          title="Thanh toán Sandbox chưa hoàn tất"
+          title="Thanh toán VNPay chưa hoàn tất"
           action={
             <Link href="/gio-hang" className="gallery-action">
               Về giỏ hàng
             </Link>
           }
         >
-          Đơn thử nghiệm đã hủy. Bạn có thể bắt đầu một đơn mới.
+          Đơn hàng đã được hủy. Bạn có thể quay lại giỏ hàng để đặt lại.
         </ContentState>
       )
     default:
       return (
         <ContentState
           state={result.stalled ? "empty" : "loading"}
-          title={result.stalled ? "VNPay Sandbox chưa gửi kết quả" : "Chờ VNPay Sandbox xác nhận"}
+          title={result.stalled ? "VNPay chưa gửi kết quả" : "Đang chờ VNPay xác nhận"}
           action={
             <div className="flex flex-wrap gap-2">
               {refresh}
@@ -210,7 +210,7 @@ function ResultContent() {
   ) : (
     <ContentState
       state="error"
-      title="Thiếu mã đơn VNPay Sandbox"
+      title="Thiếu mã đơn thanh toán VNPay"
       action={
         <Link href="/tai-khoan?tab=orders" className="gallery-action">
           Xem lịch sử đơn
@@ -223,7 +223,7 @@ function ResultContent() {
 export default function VnpayResultPage() {
   return (
     <div className="gallery-page sota-workspace">
-      <GalleryMasthead title="Kết quả thanh toán thử nghiệm" />
+      <GalleryMasthead title="Kết quả thanh toán VNPay" />
       <div className="gallery-wrap py-8 md:py-12">
         <Suspense fallback={<ContentState state="loading" title="Đang mở kết quả…" />}>
           <ResultContent />

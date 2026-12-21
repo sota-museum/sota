@@ -95,7 +95,7 @@ describe("date, pricing, and calendar export helpers", () => {
     expect(ics).toContain("BEGIN:VTIMEZONE\r\nTZID:America/New_York")
     expect(ics).toContain("RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU")
     expect(ics).toContain("LOCATION:10th St.\\, Washington\\nNational Mall")
-    expect(ics).toContain("SUMMARY:Tham quan thử nghiệm")
+    expect(ics).toContain("SUMMARY:Tham quan bảo tàng")
     expect(ics).toContain("DTSTART;TZID=America/New_York:20261210T110000")
     expect(ics).toContain("DTEND;TZID=America/New_York:20261210T130000")
     expect(ics).toContain("END:VCALENDAR")

@@ -215,7 +215,7 @@ describe("MuseumQuiz", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: "Hàng không và Vũ trụ" })
     ).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /Đặt vé theo giờ/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Đặt vé tham quan/ })).toHaveAttribute(
       "href",
       "/dat-ve?museum=hang-khong-vu-tru"
     )
@@ -246,7 +246,7 @@ describe("MuseumQuiz", () => {
     render(<MuseumQuiz />)
     answer(/Khủng long/, /Có trẻ nhỏ/, /Nửa ngày/, /Bộ xương/)
     expect(screen.getByRole("heading", { level: 3, name: "Lịch sử Tự nhiên" })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /Lên lịch tham quan/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Đặt vé tham quan/ })).toHaveAttribute(
       "href",
       "/dat-ve?museum=lich-su-tu-nhien"
     )

@@ -10,7 +10,7 @@ async function getToken(): Promise<string | null> {
 
 export async function request<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
     ...(init.headers as Record<string, string>),
   }
 

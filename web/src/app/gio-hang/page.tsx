@@ -27,6 +27,7 @@ import {
   vnpayOrderId,
   vnpayResultHref,
 } from "@/lib/vnpay-checkout"
+import { CheckCircle2, RefreshCw } from "lucide-react"
 import Link from "next/link"
 import { type FormEvent, useEffect, useRef, useState } from "react"
 
@@ -51,7 +52,7 @@ function checkoutError(error: unknown) {
     if (error.code === "price_changed")
       return "Giá sản phẩm đã thay đổi. Hãy kiểm tra lại giá và tồn kho ngay trong giỏ."
     if (error.code === "vnpay_unavailable")
-      return "VNPay Sandbox chưa sẵn sàng. Bạn vẫn có thể xác nhận đơn thử nghiệm."
+      return "Cổng thanh toán VNPay hiện tạm gián đoạn. Bạn có thể chọn xác nhận đặt hàng trực tiếp."
   }
   // only our own Vietnamese messages are shown as-is; raw parser or server text ("Unexpected token '<'…") is not
   if (
@@ -166,7 +167,7 @@ export default function CartPage() {
       setReviewMessage(
         result.changes.size
           ? "Giá hoặc tồn kho đã thay đổi. Kiểm tra các vật phẩm được đánh dấu."
-          : "Giá và tồn kho đã được kiểm tra."
+          : "Tất cả sản phẩm trong giỏ vẫn đúng giá và còn đủ hàng."
       )
     } catch (cause) {
       setError(checkoutError(cause))
@@ -185,7 +186,7 @@ export default function CartPage() {
       next.delete(productId)
       return next
     })
-    setReviewMessage("Đã cập nhật giỏ. Tổng tiền mô phỏng đã được tính lại.")
+    setReviewMessage("Đã cập nhật giỏ hàng và tính lại tổng thanh toán.")
   }
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
@@ -220,7 +221,7 @@ export default function CartPage() {
           const { data } = await api.carts.startVnpay(cartId, shipping, expectedTotal)
           const orderId = vnpayOrderId(data.order_id)
           if (!orderId || !isSandboxPaymentUrl(data.payment_url))
-            throw new Error("Không thể mở liên kết VNPay Sandbox.")
+            throw new Error("Không thể mở liên kết thanh toán VNPay.")
           saveVnpayDraft({ cartId, fingerprint, orderId })
           window.location.assign(data.payment_url)
         } catch (cause) {
@@ -399,9 +400,25 @@ export default function CartPage() {
                 >
                   Vật phẩm đã chọn
                 </h2>
-                <Link href="/cua-hang" className="sota-link">
-                  Tiếp tục mua sắm
-                </Link>
+                <div className="flex flex-wrap items-center gap-4">
+                  {!isDemo && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={refreshCart}
+                      className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-xs font-semibold text-stone-500 transition-colors hover:text-[#08162b] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={checking ? "size-3.5 animate-spin" : "size-3.5"}
+                        aria-hidden="true"
+                      />
+                      {checking ? "Đang kiểm tra…" : "Kiểm tra giá và tồn kho"}
+                    </button>
+                  )}
+                  <Link href="/cua-hang" className="sota-link">
+                    Tiếp tục mua sắm
+                  </Link>
+                </div>
               </div>
               {groups.size > 1 && (
                 <label className="mt-5 grid gap-2 text-sm font-semibold">
@@ -421,26 +438,21 @@ export default function CartPage() {
                       return (
                         <option key={key} value={key}>
                           {museum?.name ?? "Bảo tàng Smithsonian"}
-                          {key.startsWith("demo:") ? " · Dữ liệu mẫu" : ""} · {lines.length} loại
+                          {key.startsWith("demo:") ? " · Lưu trên trình duyệt" : ""} ·{" "}
+                          {lines.length} loại
                         </option>
                       )
                     })}
                   </select>
                 </label>
               )}
-              {!isDemo && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={refreshCart}
-                  className="gallery-action gallery-action-muted mt-4"
-                >
-                  {checking ? "Đang kiểm tra…" : "Kiểm tra giá và tồn kho"}
-                </button>
-              )}
               {reviewMessage && (
-                <p role="status" className="mt-3 text-sm text-stone-700">
-                  {reviewMessage}
+                <p
+                  role="status"
+                  className="mt-4 flex items-center gap-2 border-l-2 border-[#08162b] bg-white/80 px-3.5 py-2.5 text-sm text-stone-700"
+                >
+                  <CheckCircle2 className="size-4 shrink-0 text-[#08162b]" aria-hidden="true" />
+                  <span>{reviewMessage}</span>
                 </p>
               )}
               <ul className="gallery-sheet mt-6 divide-y divide-[#e5e5e5] px-4 sm:px-6">

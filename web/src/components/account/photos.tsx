@@ -26,7 +26,7 @@ export function usePhotos(id: string) {
   useEffect(() => {
     if (!/^[a-f0-9-]{36}$/i.test(id) || pending.has(id) || cache.has(id)) return
     pending.add(id)
-    request<{ data: Photos }>("/members/" + id + "/photos")
+    request<{ data: Photos }>(`/members/${id}/photos`)
       .then(({ data }) => {
         if (!cache.has(id)) publish(id, data)
       })
@@ -35,43 +35,38 @@ export function usePhotos(id: string) {
   }, [id])
   return photos
 }
-async function prepare(file: File, avatar: boolean) {
-  if (!["image/jpeg", "image/webp", "image/png"].includes(file.type) || file.size > 12000000)
-    throw Error()
-  const bmp = await createImageBitmap(file)
-  try {
-    const c = document.createElement("canvas")
-    c.width = avatar ? 480 : 1600
-    c.height = avatar ? 480 : 640
-    const scale = Math.max(c.width / bmp.width, c.height / bmp.height)
-    const w = bmp.width * scale,
-      h = bmp.height * scale
-    const ctx = c.getContext("2d")
-    if (!ctx) throw Error()
-    ctx.drawImage(bmp, (c.width - w) / 2, (c.height - h) / 2, w, h)
-    for (const q of [0.91, 0.8, 0.63, 0.45]) {
-      const value = c.toDataURL("image/webp", q).split(",")[1]
-      if (value && value.length < 950000) return value
-    }
-    throw Error()
-  } finally {
-    bmp.close()
-  }
-}
+const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/webp", "image/png"])
+const MAX_PHOTO_BYTES = 12_000_000
+
 export function PhotoEditor({ id }: { id: string }) {
   const photos = usePhotos(id)
-  const [busy, setBusy] = useState(false),
-    [status, setStatus] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState("")
   async function change(kind: keyof Photos, file: File | null) {
     setBusy(true)
     setStatus("Đang cập nhật…")
     try {
-      const image = file ? await prepare(file, kind === "avatar") : null
-      const { data } = await request<{ data: Photos }>(
-        "/me/photos/" + kind,
-        { method: "PUT", body: JSON.stringify({ image }) },
-        true
-      )
+      let data: Photos
+      if (file) {
+        if (!ALLOWED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES) {
+          throw new Error("invalid photo")
+        }
+        const form = new FormData()
+        form.append("file", file)
+        const res = await request<{ data: Photos }>(
+          `/me/photos/${kind}`,
+          { method: "PUT", body: form },
+          true
+        )
+        data = res.data
+      } else {
+        const res = await request<{ data: Photos }>(
+          `/me/photos/${kind}`,
+          { method: "DELETE" },
+          true
+        )
+        data = res.data
+      }
       publish(id, data)
       setStatus(file ? "Đã cập nhật ảnh." : "Đã gỡ ảnh.")
     } catch {

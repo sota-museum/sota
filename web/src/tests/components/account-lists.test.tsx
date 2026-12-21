@@ -99,9 +99,10 @@ describe("AccountOrders", () => {
 
     expect(within(fourth).getByRole("heading", { name: "Đơn quà lưu niệm" })).toBeInTheDocument()
     expect(within(fourth).getByText("Đặt ngày sáng nay, giao tới Khách Sota.")).toBeInTheDocument()
-    expect(
-      within(fourth).getByRole("link", { name: "Xem trạng thái VNPay Sandbox" })
-    ).toHaveAttribute("href", "/gio-hang/ket-qua-vnpay?order=d")
+    expect(within(fourth).getByRole("link", { name: "Xem trạng thái VNPay" })).toHaveAttribute(
+      "href",
+      "/gio-hang/ket-qua-vnpay?order=d"
+    )
   })
 
   it("strikes a cancelled order, labels sample orders and unknown states plainly", () => {
@@ -121,7 +122,7 @@ describe("AccountOrders", () => {
     expect(cancelled).toHaveAttribute("data-cancelled", "true")
     expect(within(cancelled).getByText("Đã hủy")).toBeInTheDocument()
     expect(cancelled.querySelector(".sota-order__track")).toBeNull()
-    expect(within(demo).getByText("Đã xác nhận đơn thử nghiệm")).toBeInTheDocument()
+    expect(within(demo).getByText("Đã xác nhận")).toBeInTheDocument()
     expect(within(demo).queryByRole("button", { name: /Hủy đơn/ })).not.toBeInTheDocument()
     expect(within(unknown).getByText("on_hold")).toBeInTheDocument()
   })

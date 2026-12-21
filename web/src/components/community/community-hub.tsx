@@ -46,11 +46,8 @@ function isSlug(value: string | null): value is Slug {
  */
 export function CommunityHub() {
   const asked = useSearchParams().get("phong")
-  const [picked, setPicked] = useState<Slug | null>(isSlug(asked) ? asked : null)
-
-  useEffect(() => {
-    if (isSlug(asked)) setPicked(asked)
-  }, [asked])
+  const [manualPick, setManualPick] = useState<{ forAsked: string | null; slug: Slug } | null>(null)
+  const picked = manualPick?.forAsked === asked ? manualPick.slug : isSlug(asked) ? asked : null
   const [pulse, setPulse] = useState<{
     status: "loading" | "ready" | "offline"
     rooms: Partial<Record<Slug, Pulse>>
@@ -137,7 +134,7 @@ export function CommunityHub() {
   const [retry, setRetry] = useState(0)
 
   function open(slug: Slug, entryId?: string) {
-    setPicked(slug)
+    setManualPick({ forAsked: asked, slug })
     const url = new URL(window.location.href)
     url.searchParams.set("phong", slug)
     url.hash = entryId ? "binh-luan-" + entryId : ""

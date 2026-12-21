@@ -243,11 +243,7 @@ export function MallPlanner() {
                         <span className="sota-planner__preview-copy">
                           <strong>{museum.name}</strong>
                           <span>{museum.hours}</span>
-                          <span className="sota-planner__preview-entry">
-                            {"timedEntry" in museum && museum.timedEntry
-                              ? "Cần vé theo giờ"
-                              : "Miễn phí"}
-                          </span>
+                          <span className="sota-planner__preview-entry">{museum.entry}</span>
                         </span>
                       </Link>
                     </li>

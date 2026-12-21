@@ -9,6 +9,15 @@ it("parses hosted photos without exposing paths in the message", () => {
   expect(post.hostedKey).toBe(key)
 })
 
+it("extracts hosted attachments even when followed by trailing text", () => {
+  const key = `${"c".repeat(36)}/${"d".repeat(36)}.webp`
+  const post = splitMedia(`Đầu bài\n[file:${key}]\nCuối bài`)
+  expect(post.text).toBe("Đầu bài\nCuối bài")
+  expect(post.text).not.toContain("[file:")
+  expect(post.hostedKey).toBe(key)
+  expect(post.url).toContain(`/api/v1/attachments/${key}`)
+})
+
 it("leaves arbitrary external file references as text", () => {
   const text = "[file:https://example.org/file.txt]"
   expect(splitMedia(text)).toEqual({ text, media: "" })

@@ -176,8 +176,8 @@ export function AuthScene({ mode }: { mode: Mode }) {
       kind: "success",
       text:
         mode === "login"
-          ? "Đăng nhập thành công (chế độ thử nghiệm). Đang chuyển hướng…"
-          : "Đăng ký thành công (chế độ thử nghiệm). Đang chuyển hướng…",
+          ? "Đăng nhập thành công. Đang chuyển hướng…"
+          : "Đăng ký thành công. Đang chuyển hướng…",
     })
     setTimeout(() => {
       router.push(nextTarget)

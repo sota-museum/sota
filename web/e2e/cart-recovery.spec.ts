@@ -98,9 +98,9 @@ test("recovers valid cart rows and reopens device-only tickets and orders as a g
   await capture(page, info, "cart-recovered")
   await page.reload()
   await expect(page.getByText("Bưu thiếp", { exact: true })).toBeVisible()
-  await page.goto("/tai-khoan?tab=tickets#thu-nghiem-tren-thiet-bi")
-  await page.getByRole("button", { name: "Xem vé mẫu BK-DEVICE" }).click()
-  await expect(page.getByRole("dialog", { name: "Vé thử nghiệm trên thiết bị" })).toContainText(
+  await page.goto("/tai-khoan?tab=tickets#luu-tren-thiet-bi")
+  await page.getByRole("button", { name: "Xem vé BK-DEVICE" }).click()
+  await expect(page.getByRole("dialog", { name: "Vé tham quan trên thiết bị" })).toContainText(
     "BK-DEVICE"
   )
   await capture(page, info, "device-ticket")
@@ -108,8 +108,8 @@ test("recovers valid cart rows and reopens device-only tickets and orders as a g
   expect(pdf.toString("latin1").match(/\/Type \/Page\b/g)).toHaveLength(1)
   await page.getByRole("dialog").getByRole("button", { name: "Đóng" }).click()
   await page.getByRole("link", { name: "Đơn trên thiết bị (1)" }).click()
-  await page.getByRole("button", { name: "Xem đơn mẫu ORD-DEVICE" }).click()
-  await expect(page.getByRole("dialog", { name: "Đơn thử nghiệm trên thiết bị" })).toContainText(
+  await page.getByRole("button", { name: "Xem đơn ORD-DEVICE" }).click()
+  await expect(page.getByRole("dialog", { name: "Đơn hàng trên thiết bị" })).toContainText(
     "Bưu thiếp"
   )
   await capture(page, info, "device-order")
@@ -182,7 +182,7 @@ test("retries the same checkout after losing the response and reloading the page
   await page.getByLabel("Họ và tên").fill("Khách thử nghiệm")
   await page.getByLabel("Số điện thoại").fill("0000000000")
   await page.getByLabel("Địa chỉ giao hàng").fill("Địa chỉ mẫu")
-  await page.getByRole("button", { name: "Xác nhận đơn thử nghiệm", exact: true }).click()
+  await page.getByRole("button", { name: "Xác nhận đặt hàng", exact: true }).click()
   await expect(page.getByRole("button", { name: "Kiểm tra đơn trước" })).toBeEnabled()
   await page.reload()
   await expect(page.getByRole("button", { name: "Kiểm tra đơn trước" })).toBeVisible()
@@ -200,7 +200,7 @@ test("opens a newly created local booking in the device ticket history", async (
   await page.route("**/api/v1/**", (route) =>
     route.fulfill({ json: { data: [] }, headers: { "Access-Control-Allow-Origin": "*" } })
   )
-  await page.goto("/dat-ve?mode=demo&museum=lich-su-tu-nhien")
+  await page.goto("/dat-ve?museum=lich-su-tu-nhien")
   await page
     .getByRole("button", { name: "Chọn ngày và giờ" })
     .filter({ visible: true })
@@ -216,8 +216,8 @@ test("opens a newly created local booking in the device ticket history", async (
     .filter({ visible: true })
     .first()
     .click()
-  await expect(page.getByText("Vé thử nghiệm đã sẵn sàng.", { exact: true })).toBeVisible()
+  await expect(page.getByText("Vé điện tử đã sẵn sàng.", { exact: true })).toBeVisible()
   await capture(page, info, "booking-confirmed")
   await page.getByRole("link", { name: /Xem vé/ }).click()
-  await expect(page.getByRole("button", { name: /Xem vé mẫu BK-/ })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Xem vé BK-/ })).toBeVisible()
 })

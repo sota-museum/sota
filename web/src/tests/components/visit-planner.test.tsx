@@ -12,27 +12,24 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it("provides the official timed-entry path, no-pass guidance and date-specific hours", async () => {
+it("links directly to SOTA booking and renders date-specific hours and pricing", async () => {
   vi.setSystemTime(new Date("2026-12-21T15:00Z"))
   render(<VisitPlanner initialMuseum="hang-khong-vu-tru" />)
-  expect(screen.getByRole("link", { name: "Lấy vé miễn phí trên Smithsonian" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Đặt vé tham quan" })).toHaveAttribute(
     "href",
-    "https://airandspace.si.edu/visit/museum-dc"
+    "/dat-ve?museum=hang-khong-vu-tru"
   )
   const date = screen.getByLabelText(/Ngày tham quan/)
   await waitFor(() => expect(date).toHaveValue("2026-12-21"))
   fireEvent.change(date, { target: { value: "2026-12-25" } })
   expect(screen.getByRole("status")).toHaveTextContent("Đóng cửa ngày 25/12")
   fireEvent.click(screen.getByRole("radio", { name: /Lịch sử Tự nhiên/ }))
-  expect(screen.getByText("Miễn phí · Không cần vé")).toBeInTheDocument()
-  expect(screen.getByRole("link", { name: "Xem hướng dẫn tham quan" })).toHaveAttribute(
+  expect(screen.getAllByText("Từ 80.000 ₫ · Đặt vé trực tuyến").length).toBeGreaterThan(0)
+  expect(screen.getByRole("link", { name: "Đặt vé tham quan" })).toHaveAttribute(
     "href",
-    "https://naturalhistory.si.edu/visit"
+    "/dat-ve?museum=lich-su-tu-nhien"
   )
-  expect(screen.getByRole("link", { name: "Thử quy trình đặt vé" })).toHaveAttribute(
-    "href",
-    "/dat-ve?mode=demo&museum=lich-su-tu-nhien"
-  )
+  expect(screen.queryByRole("link", { name: "Thử quy trình đặt vé" })).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole("radio", { name: /Hirshhorn/ }))
   expect(screen.getByRole("radio", { name: /Hirshhorn/ })).toBeChecked()
   fireEvent.change(date, { target: { value: "2026-12-21" } })

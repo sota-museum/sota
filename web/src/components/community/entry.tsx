@@ -1,5 +1,6 @@
 "use client"
 
+import { usePhotos } from "@/components/account/photos"
 import type { CommentNode } from "@/lib/api/community"
 import { avatarPalette, matchMuseumHighlight } from "@/lib/community-social"
 import {
@@ -76,6 +77,7 @@ export function Entry({
   const isHelpful = desk.helpfulIds.has(node.id)
   const isSaved = desk.savedIds.has(node.id)
   const palette = avatarPalette(name)
+  const photos = usePhotos(readable ? (node.user_id ?? "") : "")
   const matchedHighlight =
     readable && node.depth === 0 ? matchMuseumHighlight(desk.museumSlug, node.content) : null
 
@@ -114,7 +116,11 @@ export function Entry({
               } as CSSProperties
             }
           >
-            {initials(node.author_display_name)}
+            {photos?.avatar ? (
+              <Image unoptimized src={photos.avatar} alt="" width={40} height={40} />
+            ) : (
+              initials(node.author_display_name)
+            )}
           </span>
           <div className="sota-entry__body">
             <header>

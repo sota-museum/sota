@@ -211,7 +211,7 @@ export function ScheduleStep({
       </div>
 
       <fieldset className="border-t border-[#e5e5e5] pt-6">
-        <legend className="mb-3 text-[13px] font-bold text-black">Chọn khung giờ thử nghiệm</legend>
+        <legend className="mb-3 text-[13px] font-bold text-black">Chọn khung giờ tham quan</legend>
 
         <div className="sota-bk-slot-grid">
           {availableSlots.map((time) => {
@@ -245,7 +245,7 @@ export function ScheduleStep({
                 ? "Chọn ngày hôm nay hoặc một ngày trong tương lai."
                 : dateIssue === "too_far"
                   ? `Vé được mở trước tối đa ${BOOKING_WINDOW_DAYS} ngày. Hãy chọn ngày gần hơn.`
-                  : "Ngày này không còn khung giờ thử nghiệm. Hãy chọn ngày khác."}
+                  : "Ngày này không còn khung giờ mở cửa. Hãy chọn ngày khác."}
           </p>
         )}
       </fieldset>
@@ -257,7 +257,7 @@ export function ScheduleStep({
         >
           {!priceListLoadedForMuseum
             ? "Đang tải biểu giá loại vé từ hệ thống…"
-            : "Chưa tải được bảng vé thử nghiệm."}
+            : "Chưa tải được bảng giá vé từ hệ thống."}
           {priceListFailed && (
             <button
               type="button"
@@ -274,8 +274,7 @@ export function ScheduleStep({
           role="status"
           className="border-l-2 border-black bg-[#fafafa] px-4 py-3 text-sm text-stone-700"
         >
-          Bảo tàng này chưa có vé thử nghiệm trên máy chủ. SOTA sẽ dùng vé mẫu và lưu trên trình
-          duyệt này.
+          Bảng vé trực tuyến đang cập nhật. Hiện hiển thị khung giá tham khảo của bảo tàng.
         </p>
       )}
 
@@ -376,8 +375,8 @@ export function TierStep({
       </p>
       <p className="mt-4 text-[13px] text-stone-500">
         {hasMuseumId
-          ? "Thanh toán mô phỏng, vé QR có ngay sau khi xác nhận."
-          : "Dữ liệu mẫu ngoại tuyến, vé QR chỉ để thử nghiệm."}
+          ? "Vé điện tử kèm mã QR được phát hành ngay sau khi xác nhận."
+          : "Vé điện tử kèm mã QR sẽ được lưu ngay trên trình duyệt này."}
       </p>
 
       {error && (
@@ -437,26 +436,23 @@ export function ConfirmStep({
   return (
     <div className="space-y-6">
       <div className="border border-[#d7d7d7] border-l-[3px] border-l-black bg-[#fafafa] p-5">
-        <h3 className="font-heading text-2xl font-semibold text-black">
-          Vé thử nghiệm đã sẵn sàng.
-        </h3>
+        <h3 className="font-heading text-2xl font-semibold text-black">Vé điện tử đã sẵn sàng.</h3>
         <p className="mt-2 text-sm leading-relaxed text-stone-600">
           {receipt.demo
-            ? "Vé được lưu cục bộ trong phiên thử nghiệm. Hãy dùng mã QR hoặc nút In vé bên cạnh để xem lại luồng soát vé."
-            : "Vé thử nghiệm đã được lưu vào tài khoản SOTA. Bạn có thể xem, in hoặc tải lịch từ thẻ vé."}
+            ? "Vé điện tử đã được lưu trên trình duyệt này. Bạn có thể xem mã QR, in vé hoặc tải lịch tham quan bên cạnh."
+            : "Vé điện tử đã được lưu vào tài khoản SOTA. Bạn có thể xem lại mã QR, in vé hoặc tải lịch từ thẻ vé bên cạnh."}
         </p>
       </div>
 
       <p className="border-t border-[#e5e5e5] pt-5 text-sm text-stone-600">
         {receipt.demo
-          ? "Vé thử nghiệm chỉ lưu cục bộ trên trình duyệt này."
-          : "Có thể mở lại mã QR tại trang Hồ sơ cá nhân."}{" "}
-        Để tham quan thực tế, hãy xem điều kiện vào cửa trên trang Smithsonian.
+          ? "Đăng nhập tài khoản SOTA để đồng bộ vé và lịch sử tham quan trên mọi thiết bị."
+          : "Xuất trình mã QR tại cổng vào đúng khung giờ đã chọn. Bạn có thể mở lại vé tại trang Hồ sơ cá nhân."}
       </p>
 
       <div className="sota-bk-no-print flex flex-wrap items-center gap-3 border-t border-[#e5e5e5] pt-5">
         <Link
-          href={receipt.demo ? "/tai-khoan?tab=tickets#thu-nghiem-tren-thiet-bi" : "/tai-khoan"}
+          href={receipt.demo ? "/tai-khoan?tab=tickets#luu-tren-thiet-bi" : "/tai-khoan"}
           className="gallery-action sota-bk-btn-primary"
         >
           <span>Xem vé của tôi</span>

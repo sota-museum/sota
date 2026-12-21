@@ -1,3 +1,4 @@
+import { NarrationPlayer } from "@/components/site/narration-player"
 import { collectionSlug, museumGuides } from "@/lib/museum-guides"
 import type { MuseumVisit } from "@/lib/museum-visit"
 import { Accessibility, ArrowRight, TrainFront } from "lucide-react"
@@ -43,12 +44,20 @@ export function MuseumGuide({ museum }: { museum: MuseumVisit }) {
               <h4>{item.name}</h4>
               <p className="sota-guide__year">{item.year}</p>
               <p>{item.text}</p>
-              {item.model && (
-                <Link href={`${museum.tour}#${item.model}`} className="sota-link">
-                  Xem 3D<span className="sr-only"> {item.name}</span>{" "}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              )}
+              <div className="sota-guide__actions">
+                <NarrationPlayer
+                  compact
+                  slug={collectionSlug(item)}
+                  name={item.name}
+                  story={item.text}
+                />
+                {item.model && (
+                  <Link href={`${museum.tour}#${item.model}`} className="sota-link">
+                    Xem hiện vật<span className="sr-only"> {item.name}</span>{" "}
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ol>

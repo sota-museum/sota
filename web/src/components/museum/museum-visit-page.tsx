@@ -40,7 +40,6 @@ export function MuseumVisitPage({
   heroPhoto?: HeroPhoto
   stories: Story[]
 }) {
-  const isTimedEntry = "timedEntry" in museum && museum.timedEntry
   const headingTitle =
     museum.name.startsWith("Bảo tàng") || museum.name.startsWith("Phòng tranh")
       ? museum.name
@@ -68,14 +67,13 @@ export function MuseumVisitPage({
             <h1 className="gallery-title">{headingTitle}</h1>
             <p className="gallery-lead">{museum.subject}</p>
             <div className="sota-home-actions">
-              <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">
-                {isTimedEntry ? "Đặt vé theo giờ" : "Lên lịch tham quan"}{" "}
-                <ArrowRight size={17} aria-hidden="true" />
+              <Link href={`/dat-ve?museum=${museum.slug}`} className="gallery-action">
+                Đặt vé tham quan <ArrowRight size={17} aria-hidden="true" />
               </Link>
               <Link href={museum.tour} className="sota-link">
-                Mở phòng 3D <ArrowRight size={17} aria-hidden="true" />
+                Xem hiện vật <ArrowRight size={17} aria-hidden="true" />
               </Link>
-              <a href="#cam-nang" className="sota-link">
+              <a href="#cam-nang" className="sota-link sota-guide-jump">
                 Cẩm nang tham quan <ArrowDown size={17} aria-hidden="true" />
               </a>
             </div>
@@ -123,10 +121,7 @@ export function MuseumVisitPage({
           </div>
         </dl>
       </section>
-      <MuseumSectionNav
-        bookingHref={"/dat-ve?museum=" + museum.slug}
-        bookingLabel={isTimedEntry ? "Lấy vé" : "Lên lịch"}
-      />
+      <MuseumSectionNav bookingHref={`/dat-ve?museum=${museum.slug}`} bookingLabel="Đặt vé" />
       <section
         id="trien-lam"
         className="gallery-wrap sota-editorial-section"

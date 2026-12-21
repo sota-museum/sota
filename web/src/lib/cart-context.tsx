@@ -2,7 +2,7 @@
 
 import { restoreCart } from "@/lib/cart-storage"
 import type React from "react"
-import { createContext, useCallback, useContext, useEffect, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 
 export type CartItem = {
   productId: string
@@ -37,10 +37,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [hydrated, setHydrated] = useState(false)
   const [recoveryNotice, setRecoveryNotice] = useState("")
+  const hydratedRef = useRef(false)
 
-  // Hydrate from localStorage once on client
+  // Hydrate from localStorage once on client (StrictMode-safe)
   useEffect(() => {
+    let cancelled = false
     queueMicrotask(() => {
+      if (cancelled || hydratedRef.current) return
+      hydratedRef.current = true
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
         const restored = restoreCart(raw)
@@ -75,6 +79,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       setHydrated(true)
     })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // Another tab changed the cart: adopt its copy so this tab never writes a stale cart over it

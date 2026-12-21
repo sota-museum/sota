@@ -238,10 +238,7 @@ export function ProductDetailView({
           </button>
 
           <div className="sota-shop-detail__label gallery-enter">
-            <p className="gallery-kicker">
-              {SHOP_CATEGORY_LABELS[product.category]}
-              {!isLiveProduct(product.id) && " · Mẫu minh họa"}
-            </p>
+            <p className="gallery-kicker">{SHOP_CATEGORY_LABELS[product.category]}</p>
             <h1 className="gallery-title !text-[clamp(2.7rem,5vw,5.6rem)]">{product.name}</h1>
             <p className="mt-5 font-mono text-xl font-semibold tabular-nums">
               {formatShopPrice(product.price, product.id)}

@@ -29,10 +29,9 @@ export function CheckoutForm({
       onSubmit={onSubmit}
       className="gallery-sheet relative !bg-[#f7f7f5] p-5 sm:p-7 lg:sticky lg:top-24"
     >
-      <h2 className="font-heading text-3xl font-semibold text-black">Đặt hàng thử nghiệm</h2>
+      <h2 className="font-heading text-3xl font-semibold text-black">Thông tin giao hàng</h2>
       <p className="mt-2 text-sm text-stone-700">
-        SOTA mô phỏng quy trình đặt hàng. Không thu tiền hoặc giao hàng. Bạn có thể dùng thông tin
-        mẫu.
+        Điền thông tin người nhận để hoàn tất đơn hàng lưu niệm từ cửa hàng bảo tàng.
       </p>
       <fieldset disabled={busy} className="mt-5 min-w-0 space-y-4">
         <label className="grid gap-1.5 text-sm font-semibold">
@@ -71,11 +70,11 @@ export function CheckoutForm({
           <dd className="tabular-nums">{formatTotal(subtotal)}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt>Phí giao hàng mô phỏng</dt>
+          <dt>Phí vận chuyển</dt>
           <dd className="tabular-nums">{formatTotal(shippingFee)}</dd>
         </div>
         <div className="flex flex-wrap justify-between gap-3 border-t border-[#e5e5e5] pt-3 text-lg font-semibold text-black">
-          <dt>Tổng tiền mô phỏng</dt>
+          <dt>Tổng thanh toán</dt>
           <dd className="tabular-nums">{formatTotal(subtotal + shippingFee)}</dd>
         </div>
       </dl>
@@ -104,7 +103,7 @@ export function CheckoutForm({
         disabled={busy || hasChanges}
         className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60"
       >
-        {submitting ? "Đang xác nhận…" : "Xác nhận đơn thử nghiệm"}
+        {submitting ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
       </button>
       {sandboxAvailable && (
         <button
@@ -114,7 +113,7 @@ export function CheckoutForm({
           disabled={busy || hasChanges}
           className="gallery-action gallery-action-muted mt-2 min-h-12 w-full disabled:opacity-60"
         >
-          Thanh toán qua VNPay Sandbox
+          Thanh toán qua VNPay
         </button>
       )}
     </form>
