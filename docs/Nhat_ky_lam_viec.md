@@ -2,6 +2,16 @@
 
 ---
 
+## Phiên 2026-12-22 00:34 +07
+
+- **Thời gian:** Thứ Hai 22/12/2026, 00:34 +07
+- **Làm việc gì:** Fix Vercel production build, hoàn thiện CI/CD pipeline, dọn branches, cập nhật README
+- **Ứng dụng/module:** `web/tsconfig.json`, `.github/workflows/ci.yml`, `README.md`, Vercel project settings
+- **Tác dụng:** (1) Fix Vercel build lỗi `TS2307` do Prisma generated files import `@prisma/client/runtime/client` không tồn tại trên Vercel — fix bằng cách thêm `src/generated` vào `tsconfig.json` exclude. (2) Bật Dependency Review thật sự sau khi enable Dependency Graph trên GitHub — bỏ `continue-on-error: true`. (3) Connect Vercel với GitHub repo → CD tự động: merge vào main thì Vercel tự deploy production. (4) Fix Root Directory Vercel từ `.` thành `web` → preview deploy cho PRs hoạt động đúng. (5) Đóng và xóa 10 renovate PRs + branches cũ (79 commits behind), xóa 20 merged feature branches. (6) Rewrite README tiếng Anh chuyên nghiệp với CI badge, tech stack table, getting started guide.
+- **Làm như thế nào:** Đọc Vercel build logs qua `vercel inspect --logs` → thấy `TS2307` → thêm `src/generated` vào tsconfig exclude → push → deploy pass. Vercel CD: `vercel git connect` lỗi do GitHub App chưa cài trên org → hướng dẫn connect qua dashboard. Root Directory: check qua `vercel project inspect` thấy `.` → đổi sang `web` qua Settings → Build and Deployment. Branches: dùng `gh api -X DELETE` cho từng branch, `gh pr close` cho từng PR.
+
+---
+
 ## Phiên 2026-12-16 23:10 +07
 
 - **Thời gian:** Thứ Ba 16/12/2026, 23:10 +07
