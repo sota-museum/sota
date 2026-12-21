@@ -233,7 +233,7 @@ describe("AccountTickets", () => {
         onCancel={onCancel}
         tickets={[
           ticket({ status: "cancelled" }),
-          ticket({ id: "t9", status: "pending", code: null }),
+          ticket({ id: "t9", status: "pending", code: null, sandbox: true }),
         ]}
       />
     )
@@ -241,5 +241,9 @@ describe("AccountTickets", () => {
     expect(screen.queryByRole("button", { name: /Hủy vé/ })).not.toBeInTheDocument()
     expect(screen.getByText("Đã hủy")).toBeInTheDocument()
     expect(screen.getByText("Chờ thanh toán")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Xem trạng thái VNPay" })).toHaveAttribute(
+      "href",
+      "/dat-ve/ket-qua-vnpay?order=t9"
+    )
   })
 })

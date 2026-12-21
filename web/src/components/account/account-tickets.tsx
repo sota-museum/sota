@@ -2,6 +2,7 @@ import { canCancelTicket } from "@/lib/account-utils"
 import { formatPrice } from "@/lib/mock-data"
 import { formatVndOrPrice } from "@/lib/shop-price"
 import { TicketCheck } from "lucide-react"
+import Link from "next/link"
 import { HistoryPhoto } from "./history-photo"
 import "./account.css"
 
@@ -16,6 +17,7 @@ export type AccountTicket = {
   children: number
   total: number
   status?: string
+  sandbox?: boolean
   demo?: boolean
 }
 
@@ -96,6 +98,14 @@ export function AccountTickets({
                 <p className="sota-ticket__status">
                   {STATUS_LABEL[ticket.status] ?? ticket.status}
                 </p>
+              )}
+              {ticket.sandbox && ticket.id && (
+                <Link
+                  href={`/dat-ve/ket-qua-vnpay?order=${encodeURIComponent(ticket.id)}`}
+                  className="sota-link text-sm"
+                >
+                  Xem trạng thái VNPay
+                </Link>
               )}
               {ticket.code && ticket.status !== "cancelled" && (
                 <button

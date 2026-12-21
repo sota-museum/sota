@@ -235,6 +235,7 @@ function AccountContent() {
             children: 0,
             total: Number.parseFloat(t.total_amount || "0"),
             status: t.status,
+            sandbox: t.payment_method === "vnpay_sandbox",
           }))
           if (active) setTickets(serverTickets)
         } catch {

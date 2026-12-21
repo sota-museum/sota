@@ -238,6 +238,8 @@ export interface TicketOrder {
   time_slot: TimeSlot
   status: TicketOrderStatus
   payment_status: PaymentStatus
+  payment_method?: "simulation" | "vnpay_sandbox"
+  payment_expires_at?: string | null
   total_amount: string
   currency: string
   entry_code: string | null
