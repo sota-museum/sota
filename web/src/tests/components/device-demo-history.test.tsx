@@ -111,7 +111,7 @@ it("clears browser-saved records and hides when hideWhenEmpty is enabled", async
     ])
   )
   const { container } = render(<DeviceDemoHistory hideWhenEmpty />)
-  fireEvent.click(await screen.findByRole("button", { name: "Xóa dữ liệu tạm trên trình duyệt" }))
+  fireEvent.click(await screen.findByRole("button", { name: "Xóa lịch sử trình duyệt" }))
   expect(localStorage.getItem("sota_tickets")).toBeNull()
   expect(localStorage.getItem("sota_orders")).toBeNull()
   expect(container.firstChild).toBeNull()

@@ -27,6 +27,7 @@ import {
   vnpayOrderId,
   vnpayResultHref,
 } from "@/lib/vnpay-checkout"
+import { CheckCircle2, RefreshCw } from "lucide-react"
 import Link from "next/link"
 import { type FormEvent, useEffect, useRef, useState } from "react"
 
@@ -166,7 +167,7 @@ export default function CartPage() {
       setReviewMessage(
         result.changes.size
           ? "Giá hoặc tồn kho đã thay đổi. Kiểm tra các vật phẩm được đánh dấu."
-          : "Giá và tồn kho đã được kiểm tra."
+          : "Tất cả sản phẩm trong giỏ vẫn đúng giá và còn đủ hàng."
       )
     } catch (cause) {
       setError(checkoutError(cause))
@@ -399,9 +400,25 @@ export default function CartPage() {
                 >
                   Vật phẩm đã chọn
                 </h2>
-                <Link href="/cua-hang" className="sota-link">
-                  Tiếp tục mua sắm
-                </Link>
+                <div className="flex flex-wrap items-center gap-4">
+                  {!isDemo && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={refreshCart}
+                      className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-xs font-semibold text-stone-500 transition-colors hover:text-[#08162b] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={checking ? "size-3.5 animate-spin" : "size-3.5"}
+                        aria-hidden="true"
+                      />
+                      {checking ? "Đang kiểm tra…" : "Kiểm tra giá và tồn kho"}
+                    </button>
+                  )}
+                  <Link href="/cua-hang" className="sota-link">
+                    Tiếp tục mua sắm
+                  </Link>
+                </div>
               </div>
               {groups.size > 1 && (
                 <label className="mt-5 grid gap-2 text-sm font-semibold">
@@ -429,19 +446,13 @@ export default function CartPage() {
                   </select>
                 </label>
               )}
-              {!isDemo && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={refreshCart}
-                  className="gallery-action gallery-action-muted mt-4"
-                >
-                  {checking ? "Đang kiểm tra…" : "Kiểm tra giá và tồn kho"}
-                </button>
-              )}
               {reviewMessage && (
-                <p role="status" className="mt-3 text-sm text-stone-700">
-                  {reviewMessage}
+                <p
+                  role="status"
+                  className="mt-4 flex items-center gap-2 border-l-2 border-[#08162b] bg-white/80 px-3.5 py-2.5 text-sm text-stone-700"
+                >
+                  <CheckCircle2 className="size-4 shrink-0 text-[#08162b]" aria-hidden="true" />
+                  <span>{reviewMessage}</span>
                 </p>
               )}
               <ul className="gallery-sheet mt-6 divide-y divide-[#e5e5e5] px-4 sm:px-6">

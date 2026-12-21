@@ -50,7 +50,6 @@ export default function TaiKhoanPage() {
   return (
     <Suspense fallback={<AccountLoading />}>
       <AccountContent />
-      <DeviceDemoHistory hideWhenEmpty />
     </Suspense>
   )
 }
@@ -434,6 +433,7 @@ function AccountContent() {
             }
           />
         </div>
+        <DeviceDemoHistory hideWhenEmpty />
       </div>
     )
 
@@ -472,6 +472,7 @@ function AccountContent() {
             </figure>
           </div>
         </header>
+        <DeviceDemoHistory hideWhenEmpty />
       </div>
     )
   }

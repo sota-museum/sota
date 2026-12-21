@@ -126,7 +126,7 @@ describe("Booking steps guards", () => {
     const { rerender } = render(
       <ConfirmStep receipt={{ code: "BK-DEMO", total: 0, demo: true }} onReset={vi.fn()} />
     )
-    expect(screen.getByText(/Vé tạm chỉ lưu cục bộ/i)).toBeInTheDocument()
+    expect(screen.getByText(/Đăng nhập tài khoản SOTA để đồng bộ vé/i)).toBeInTheDocument()
     expect(screen.queryByText(/Hồ sơ cá nhân/i)).not.toBeInTheDocument()
 
     rerender(

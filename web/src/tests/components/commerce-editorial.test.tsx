@@ -849,4 +849,29 @@ describe("Cart and account workspace", () => {
     await waitFor(() => expect(mocks.cancelOrder).toHaveBeenCalledWith(orderId))
     expect(await screen.findByText("Đã hủy")).toBeInTheDocument()
   })
+
+  it("never shows browser-saved guest history to a logged-in member", async () => {
+    localStorage.setItem(
+      "sota_tickets",
+      JSON.stringify([
+        {
+          code: "BK-STALE",
+          museum: "Bảo tàng",
+          date: "2026-12-22",
+          time: "11:00-13:00",
+          adults: 1,
+          children: 0,
+          total: 0,
+          demo: true,
+        },
+      ])
+    )
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "u1", email: "member@example.test", user_metadata: {} } },
+    })
+    render(<AccountPage />)
+    expect(await screen.findByRole("heading", { name: "Vé tham quan" })).toBeInTheDocument()
+    expect(screen.queryByText("Tra cứu nhanh trên trình duyệt")).not.toBeInTheDocument()
+    expect(screen.queryByText("BK-STALE")).not.toBeInTheDocument()
+  })
 })

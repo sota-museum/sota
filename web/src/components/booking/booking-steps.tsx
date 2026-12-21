@@ -376,7 +376,7 @@ export function TierStep({
       <p className="mt-4 text-[13px] text-stone-500">
         {hasMuseumId
           ? "Vé điện tử kèm mã QR được phát hành ngay sau khi xác nhận."
-          : "Đang ở chế độ ngoại tuyến; vé tạm được lưu trên trình duyệt này."}
+          : "Vé điện tử kèm mã QR sẽ được lưu ngay trên trình duyệt này."}
       </p>
 
       {error && (
@@ -439,14 +439,14 @@ export function ConfirmStep({
         <h3 className="font-heading text-2xl font-semibold text-black">Vé điện tử đã sẵn sàng.</h3>
         <p className="mt-2 text-sm leading-relaxed text-stone-600">
           {receipt.demo
-            ? "Vé tạm được lưu trên trình duyệt này. Bạn vẫn có thể xem mã QR hoặc in vé bên cạnh."
+            ? "Vé điện tử đã được lưu trên trình duyệt này. Bạn có thể xem mã QR, in vé hoặc tải lịch tham quan bên cạnh."
             : "Vé điện tử đã được lưu vào tài khoản SOTA. Bạn có thể xem lại mã QR, in vé hoặc tải lịch từ thẻ vé bên cạnh."}
         </p>
       </div>
 
       <p className="border-t border-[#e5e5e5] pt-5 text-sm text-stone-600">
         {receipt.demo
-          ? "Vé tạm chỉ lưu cục bộ trên trình duyệt này."
+          ? "Đăng nhập tài khoản SOTA để đồng bộ vé và lịch sử tham quan trên mọi thiết bị."
           : "Xuất trình mã QR tại cổng vào đúng khung giờ đã chọn. Bạn có thể mở lại vé tại trang Hồ sơ cá nhân."}
       </p>
 

@@ -120,7 +120,7 @@ export function DeviceDemoHistory({ hideWhenEmpty = false }: { hideWhenEmpty?: b
   return (
     <section
       id="luu-tren-thiet-bi"
-      className="scroll-mt-24 bg-white py-8 text-[#0a0a0a]"
+      className="scroll-mt-24 border-t border-[#e2ded5] bg-[#f7f4ec] py-10 text-[#0a0a0a]"
       aria-labelledby="device-history-title"
     >
       <style>{`@media print {
@@ -132,39 +132,50 @@ export function DeviceDemoHistory({ hideWhenEmpty = false }: { hideWhenEmpty?: b
         .sota-device-ticket-print, .sota-device-ticket-print * { visibility: visible; }
       }`}</style>
       <div className="gallery-wrap">
-        <h2 id="device-history-title" className="font-heading text-3xl font-semibold text-black">
-          Vé &amp; đơn lưu trên thiết bị
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-stone-600">
-          Các vé tham quan và đơn hàng được lưu tạm trên trình duyệt này khi chưa đăng nhập hoặc
-          ngoại tuyến.
-        </p>
-        <nav aria-label="Lịch sử lưu trên thiết bị" className="my-5 flex flex-wrap gap-2">
-          <Link
-            href="/tai-khoan?tab=tickets#luu-tren-thiet-bi"
-            aria-current={!ordersSelected ? "page" : undefined}
-            className={`gallery-action${ordersSelected ? " gallery-action-muted" : ""}`}
+        <div className="border border-[#e2ded5] bg-white p-6 shadow-sm sm:p-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9a7820]">
+            Tra cứu khách vãng lai
+          </p>
+          <h2
+            id="device-history-title"
+            className="mt-1 font-heading text-3xl font-semibold text-[#08162b]"
           >
-            Vé trên thiết bị ({history?.tickets.length ?? 0})
-          </Link>
-          <Link
-            href="/tai-khoan?tab=orders#luu-tren-thiet-bi"
-            aria-current={ordersSelected ? "page" : undefined}
-            className={`gallery-action${ordersSelected ? "" : " gallery-action-muted"}`}
+            Tra cứu nhanh trên trình duyệt
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-stone-600">
+            Các vé tham quan và đơn hàng đặt không cần đăng nhập trên thiết bị này. Đăng nhập tài
+            khoản SOTA để đồng bộ trên mọi thiết bị.
+          </p>
+          <nav
+            aria-label="Lịch sử lưu trên thiết bị"
+            className="my-5 flex flex-wrap items-center gap-2"
           >
-            Đơn trên thiết bị ({history?.orders.length ?? 0})
-          </Link>
-          {hasRecords && (
-            <button
-              type="button"
-              className="gallery-action gallery-action-muted ml-auto"
-              onClick={() => clearDeviceHistory()}
+            <Link
+              href="/tai-khoan?tab=tickets#luu-tren-thiet-bi"
+              aria-current={!ordersSelected ? "page" : undefined}
+              className={`gallery-action${ordersSelected ? " gallery-action-muted" : ""}`}
             >
-              Xóa dữ liệu tạm trên trình duyệt
-            </button>
-          )}
-        </nav>
-        {renderHistory()}
+              Vé trên thiết bị ({history?.tickets.length ?? 0})
+            </Link>
+            <Link
+              href="/tai-khoan?tab=orders#luu-tren-thiet-bi"
+              aria-current={ordersSelected ? "page" : undefined}
+              className={`gallery-action${ordersSelected ? "" : " gallery-action-muted"}`}
+            >
+              Đơn trên thiết bị ({history?.orders.length ?? 0})
+            </Link>
+            {hasRecords && (
+              <button
+                type="button"
+                className="ml-auto inline-flex min-h-10 cursor-pointer items-center text-xs font-semibold text-stone-500 underline underline-offset-4 transition-colors hover:text-[#c81e1e]"
+                onClick={() => clearDeviceHistory()}
+              >
+                Xóa lịch sử trình duyệt
+              </button>
+            )}
+          </nav>
+          {renderHistory()}
+        </div>
       </div>
       <GalleryDialog dialogRef={ticketDialog} title="Vé tham quan trên thiết bị">
         {ticket && (
