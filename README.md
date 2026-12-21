@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/sota-museum/sota/actions/workflows/ci.yml/badge.svg)](https://github.com/sota-museum/sota/actions/workflows/ci.yml)
 [![Vercel](https://img.shields.io/badge/deployed-vercel-black?logo=vercel)](https://sota-theta-orcin.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Live:** [sota-theta-orcin.vercel.app](https://sota-theta-orcin.vercel.app)
 
