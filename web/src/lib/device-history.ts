@@ -106,6 +106,12 @@ export function saveDeviceOrder(order: DeviceOrder) {
   window.dispatchEvent(new Event(changedEvent))
 }
 
+export function clearDeviceHistory() {
+  localStorage.removeItem("sota_tickets")
+  localStorage.removeItem("sota_orders")
+  window.dispatchEvent(new Event(changedEvent))
+}
+
 export function subscribeDeviceHistory(update: () => void) {
   window.addEventListener("storage", update)
   window.addEventListener(changedEvent, update)

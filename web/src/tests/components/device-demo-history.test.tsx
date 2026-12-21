@@ -51,12 +51,12 @@ it("opens a device ticket and exports its calendar without authentication", asyn
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
   vi.spyOn(window, "print").mockImplementation(() => {})
   render(<DeviceDemoHistory />)
-  fireEvent.click(await screen.findByRole("button", { name: "Xem vé mẫu BK-DEVICE" }))
-  const dialog = screen.getByRole("dialog", { name: "Vé thử nghiệm trên thiết bị" })
+  fireEvent.click(await screen.findByRole("button", { name: "Xem vé BK-DEVICE" }))
+  const dialog = screen.getByRole("dialog", { name: "Vé tham quan trên thiết bị" })
   expect(dialog).toHaveTextContent("BK-DEVICE")
   fireEvent.click(within(dialog).getByRole("button", { name: "Tải lịch tham quan" }))
   expect(URL.createObjectURL).toHaveBeenCalled()
-  fireEvent.click(within(dialog).getByRole("button", { name: "In vé mẫu" }))
+  fireEvent.click(within(dialog).getByRole("button", { name: "In vé" }))
   expect(window.print).toHaveBeenCalled()
 })
 
@@ -77,8 +77,8 @@ it("opens a previously stored sample order and renders valid line totals", async
     ])
   )
   render(<DeviceDemoHistory />)
-  fireEvent.click(await screen.findByRole("button", { name: "Xem đơn mẫu ORD-DEVICE" }))
-  const dialog = screen.getByRole("dialog", { name: "Đơn thử nghiệm trên thiết bị" })
+  fireEvent.click(await screen.findByRole("button", { name: "Xem đơn ORD-DEVICE" }))
+  const dialog = screen.getByRole("dialog", { name: "Đơn hàng trên thiết bị" })
   expect(dialog).toHaveTextContent(products[0].name)
   expect(dialog).toHaveTextContent("Khách")
 })
@@ -86,5 +86,33 @@ it("opens a previously stored sample order and renders valid line totals", async
 it("shows a recoverable empty history for malformed local records", async () => {
   localStorage.setItem("sota_tickets", "{")
   render(<DeviceDemoHistory />)
-  expect(await screen.findByText("Chưa có vé thử nghiệm trên thiết bị này.")).toBeInTheDocument()
+  expect(await screen.findByText("Chưa có vé nào lưu trên thiết bị này.")).toBeInTheDocument()
+})
+
+it("hides completely when hideWhenEmpty is enabled and storage is empty", () => {
+  const { container } = render(<DeviceDemoHistory hideWhenEmpty />)
+  expect(container.firstChild).toBeNull()
+})
+
+it("clears browser-saved records and hides when hideWhenEmpty is enabled", async () => {
+  localStorage.setItem(
+    "sota_tickets",
+    JSON.stringify([
+      {
+        code: "BK-CLEAR",
+        museum: "Bảo tàng",
+        date: "2026-12-22",
+        time: "11:00-13:00",
+        adults: 1,
+        children: 0,
+        total: 0,
+        demo: true,
+      },
+    ])
+  )
+  const { container } = render(<DeviceDemoHistory hideWhenEmpty />)
+  fireEvent.click(await screen.findByRole("button", { name: "Xóa dữ liệu tạm trên trình duyệt" }))
+  expect(localStorage.getItem("sota_tickets")).toBeNull()
+  expect(localStorage.getItem("sota_orders")).toBeNull()
+  expect(container.firstChild).toBeNull()
 })

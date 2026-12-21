@@ -55,7 +55,7 @@ it("ignores a successful return parameter until the server confirms the stored o
     },
   })
   open()
-  expect(await screen.findByText("Chờ VNPay Sandbox xác nhận")).toBeInTheDocument()
+  expect(await screen.findByText("Đang chờ VNPay xác nhận")).toBeInTheDocument()
   expect(localStorage.getItem("sota_cart")).toContain(id)
   fireEvent.click(screen.getByRole("button", { name: "Tiếp tục tại VNPay" }))
   expect(await screen.findByRole("alert")).toHaveTextContent("Chưa mở được phiên")
@@ -78,7 +78,7 @@ it("stops checking after about 20 seconds and says what to do next", async () =>
       })
     }
     expect(mocks.get).toHaveBeenCalledTimes(10)
-    expect(screen.getByText("VNPay Sandbox chưa gửi kết quả")).toBeInTheDocument()
+    expect(screen.getByText("VNPay chưa gửi kết quả")).toBeInTheDocument()
     expect(screen.getByText(/khoảng 20 giây/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Xem lịch sử đơn" })).toHaveAttribute(
       "href",
@@ -96,7 +96,7 @@ it("shows a failed order and preserves the cart for another attempt", async () =
     data: { order: { payment_method: "vnpay_sandbox", payment_status: "failed" } },
   })
   open()
-  expect(await screen.findByRole("alert")).toHaveTextContent("Thanh toán Sandbox chưa hoàn tất")
+  expect(await screen.findByRole("alert")).toHaveTextContent("Thanh toán VNPay chưa hoàn tất")
   expect(localStorage.getItem("sota_cart")).toContain(id)
   await waitFor(() => expect(readVnpayDraft()).toBeNull())
 })

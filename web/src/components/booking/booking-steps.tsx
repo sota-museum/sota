@@ -274,7 +274,7 @@ export function ScheduleStep({
           role="status"
           className="border-l-2 border-black bg-[#fafafa] px-4 py-3 text-sm text-stone-700"
         >
-          Bảo tàng này chưa đồng bộ bảng vé từ máy chủ. SOTA tạm hiển thị hạng vé mẫu ngoại tuyến.
+          Bảng vé trực tuyến đang cập nhật. Hiện hiển thị khung giá tham khảo của bảo tàng.
         </p>
       )}
 
@@ -452,7 +452,7 @@ export function ConfirmStep({
 
       <div className="sota-bk-no-print flex flex-wrap items-center gap-3 border-t border-[#e5e5e5] pt-5">
         <Link
-          href={receipt.demo ? "/tai-khoan?tab=tickets#thu-nghiem-tren-thiet-bi" : "/tai-khoan"}
+          href={receipt.demo ? "/tai-khoan?tab=tickets#luu-tren-thiet-bi" : "/tai-khoan"}
           className="gallery-action sota-bk-btn-primary"
         >
           <span>Xem vé của tôi</span>

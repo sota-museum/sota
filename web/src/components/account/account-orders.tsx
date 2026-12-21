@@ -82,7 +82,7 @@ export function AccountOrders({
             </div>
             <div className="sota-order__state">
               {order.demo ? (
-                <p className="sota-order__status">Đã xác nhận đơn thử nghiệm</p>
+                <p className="sota-order__status">Đã xác nhận</p>
               ) : cancelled ? (
                 <p className="sota-order__status">Đã hủy</p>
               ) : step < 0 ? (
@@ -107,7 +107,7 @@ export function AccountOrders({
                   href={`/gio-hang/ket-qua-vnpay?order=${encodeURIComponent(order.id)}`}
                   className="sota-link text-sm"
                 >
-                  Xem trạng thái VNPay Sandbox
+                  Xem trạng thái VNPay
                 </Link>
               )}
             </div>

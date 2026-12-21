@@ -324,7 +324,7 @@ describe("DatVePage end-to-end flow", () => {
     await waitFor(() => expect(advance).toBeEnabled())
     fireEvent.click(advance)
     fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }))
-    expect(await screen.findByText(/SOTA tạm hiển thị hạng vé mẫu ngoại tuyến/)).toBeInTheDocument()
+    expect(await screen.findByText(/Bảng vé trực tuyến đang cập nhật/)).toBeInTheDocument()
     await chooseVisitDate()
     fireEvent.click(await screen.findByRole("button", { name: "Xác nhận đặt vé" }))
     expect(await screen.findByText("Vé điện tử đã sẵn sàng.")).toBeInTheDocument()

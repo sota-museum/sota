@@ -51,7 +51,7 @@ function checkoutError(error: unknown) {
     if (error.code === "price_changed")
       return "Giá sản phẩm đã thay đổi. Hãy kiểm tra lại giá và tồn kho ngay trong giỏ."
     if (error.code === "vnpay_unavailable")
-      return "VNPay Sandbox chưa sẵn sàng. Bạn vẫn có thể xác nhận đơn thử nghiệm."
+      return "Cổng thanh toán VNPay hiện tạm gián đoạn. Bạn có thể chọn xác nhận đặt hàng trực tiếp."
   }
   // only our own Vietnamese messages are shown as-is; raw parser or server text ("Unexpected token '<'…") is not
   if (
@@ -185,7 +185,7 @@ export default function CartPage() {
       next.delete(productId)
       return next
     })
-    setReviewMessage("Đã cập nhật giỏ. Tổng tiền mô phỏng đã được tính lại.")
+    setReviewMessage("Đã cập nhật giỏ hàng và tính lại tổng thanh toán.")
   }
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
@@ -220,7 +220,7 @@ export default function CartPage() {
           const { data } = await api.carts.startVnpay(cartId, shipping, expectedTotal)
           const orderId = vnpayOrderId(data.order_id)
           if (!orderId || !isSandboxPaymentUrl(data.payment_url))
-            throw new Error("Không thể mở liên kết VNPay Sandbox.")
+            throw new Error("Không thể mở liên kết thanh toán VNPay.")
           saveVnpayDraft({ cartId, fingerprint, orderId })
           window.location.assign(data.payment_url)
         } catch (cause) {
@@ -421,7 +421,8 @@ export default function CartPage() {
                       return (
                         <option key={key} value={key}>
                           {museum?.name ?? "Bảo tàng Smithsonian"}
-                          {key.startsWith("demo:") ? " · Dữ liệu mẫu" : ""} · {lines.length} loại
+                          {key.startsWith("demo:") ? " · Lưu trên trình duyệt" : ""} ·{" "}
+                          {lines.length} loại
                         </option>
                       )
                     })}

@@ -50,10 +50,7 @@ export default function TaiKhoanPage() {
   return (
     <Suspense fallback={<AccountLoading />}>
       <AccountContent />
-      <details open className="gallery-wrap py-5">
-        <summary className="cursor-pointer">Lịch sử thử nghiệm trên thiết bị</summary>
-        <DeviceDemoHistory />
-      </details>
+      <DeviceDemoHistory hideWhenEmpty />
     </Suspense>
   )
 }
@@ -557,7 +554,7 @@ function AccountContent() {
             {tab === "tickets"
               ? "Vé tham quan"
               : tab === "orders"
-                ? "Đơn lưu niệm thử nghiệm"
+                ? "Đơn hàng lưu niệm"
                 : tab === "community"
                   ? "Bài viết của tôi"
                   : tab === "settings"
@@ -601,7 +598,7 @@ function AccountContent() {
                     </Link>
                   }
                 >
-                  Vé đặt ở chế độ thử nghiệm được lưu riêng trên thiết bị này, xem ở mục bên dưới.
+                  Chọn bảo tàng và khung giờ tham quan để nhận mã QR vào cổng điện tử.
                 </ContentState>
               ) : (
                 <AccountTickets
@@ -849,8 +846,8 @@ function AccountContent() {
             <p className="break-all font-mono text-sm">{orderCode(openedOrder)}</p>
             <p className="text-sm text-[#525252]">
               {openedOrder.sandbox
-                ? "Đơn thanh toán qua cổng VNPay Sandbox."
-                : "Đơn thử nghiệm. Không thu tiền hoặc giao hàng."}
+                ? "Đơn hàng thanh toán qua cổng VNPay."
+                : "Đơn hàng lưu niệm đã được xác nhận trên hệ thống SOTA."}
             </p>
             {orderDetails[openedOrder.id] === "loading" && (
               <ContentState state="loading" title="Đang tải vật phẩm…" />

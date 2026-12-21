@@ -438,10 +438,8 @@ describe("Cart and account workspace", () => {
     fireEvent.click(within(line).getByRole("button", { name: "Tăng số lượng " + sample.name }))
     fireEvent.click(within(line).getByRole("button", { name: "Giảm số lượng " + sample.name }))
     fillCheckout()
-    fireEvent.submit(
-      screen.getByRole("button", { name: "Xác nhận đơn thử nghiệm" }).closest("form")!
-    )
-    expect(await screen.findByText("Đã xác nhận đơn thử nghiệm")).toBeInTheDocument()
+    fireEvent.submit(screen.getByRole("button", { name: "Xác nhận đặt hàng" }).closest("form")!)
+    expect(await screen.findByText("Đặt hàng thành công")).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem("sota_orders") ?? "[]")).toHaveLength(1)
   })
 
@@ -458,7 +456,7 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    const submit = await screen.findByRole("button", { name: "Xác nhận đơn thử nghiệm" })
+    const submit = await screen.findByRole("button", { name: "Xác nhận đặt hàng" })
     fireEvent.click(screen.getByRole("button", { name: "Tăng số lượng " + sample.name }))
     const form = submit.closest("form")!
     fillCheckout()
@@ -495,7 +493,7 @@ describe("Cart and account workspace", () => {
     expect(
       screen.queryByRole("button", { name: "Cập nhật " + sample.name })
     ).not.toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Xác nhận đơn thử nghiệm" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Xác nhận đặt hàng" })).toBeDisabled()
     fireEvent.click(screen.getByRole("button", { name: "Xóa " + sample.name }))
     fireEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Xóa vật phẩm" })
@@ -565,7 +563,7 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    const submit = await screen.findByRole("button", { name: "Xác nhận đơn thử nghiệm" })
+    const submit = await screen.findByRole("button", { name: "Xác nhận đặt hàng" })
     fillCheckout()
     fireEvent.submit(submit.closest("form")!)
     expect(await screen.findByRole("button", { name: "Kiểm tra đơn trước" })).toBeEnabled()
@@ -599,7 +597,7 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    const submit = await screen.findByRole("button", { name: "Xác nhận đơn thử nghiệm" })
+    const submit = await screen.findByRole("button", { name: "Xác nhận đặt hàng" })
     fillCheckout()
     fireEvent.submit(submit.closest("form")!)
     expect(await screen.findByRole("alert")).toHaveTextContent("không còn đủ hàng")
@@ -624,15 +622,15 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    const sandbox = await screen.findByRole("button", { name: "Thanh toán qua VNPay Sandbox" })
-    expect(screen.getByRole("button", { name: "Xác nhận đơn thử nghiệm" })).toBeEnabled()
+    const sandbox = await screen.findByRole("button", { name: "Thanh toán qua VNPay" })
+    expect(screen.getByRole("button", { name: "Xác nhận đặt hàng" })).toBeEnabled()
     fillCheckout()
     fireEvent(
       sandbox.closest("form")!,
       new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: sandbox })
     )
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Không thể mở liên kết VNPay Sandbox"
+      "Không thể mở liên kết thanh toán VNPay"
     )
     expect(mocks.startVnpay).toHaveBeenCalledWith("cart-1", expect.any(Object), "85000.00")
     expect(mocks.purchase).not.toHaveBeenCalled()
@@ -653,7 +651,7 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    const sandbox = await screen.findByRole("button", { name: "Thanh toán qua VNPay Sandbox" })
+    const sandbox = await screen.findByRole("button", { name: "Thanh toán qua VNPay" })
     fillCheckout()
     fireEvent(
       sandbox.closest("form")!,
