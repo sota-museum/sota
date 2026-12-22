@@ -96,24 +96,49 @@ export function CheckoutForm({
           Cập nhật hoặc bỏ các vật phẩm được đánh dấu trong giỏ để tiếp tục.
         </p>
       )}
-      <button
-        type="submit"
-        name="payment"
-        value="simulation"
-        disabled={busy || hasChanges}
-        className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60"
-      >
-        {submitting ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
-      </button>
       {sandboxAvailable && (
+        <div className="mt-5 border border-[#d7d7d7] bg-white p-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex shrink-0 items-center bg-[#08162b] px-2 py-1 font-mono text-[11px] font-bold tracking-wider text-[#d4af37]">
+              VNPAY
+            </span>
+            <p className="text-xs font-semibold text-black">VNPay QR · ATM nội địa · Thẻ quốc tế</p>
+          </div>
+          <p className="mt-1.5 text-xs text-stone-500">
+            Bảo mật HMAC-SHA512 · Phiên thanh toán giữ trong 15 phút
+          </p>
+        </div>
+      )}
+      {sandboxAvailable ? (
+        <>
+          <button
+            type="submit"
+            name="payment"
+            value="vnpay"
+            disabled={busy || hasChanges}
+            className="gallery-action mt-4 min-h-12 w-full disabled:opacity-60"
+          >
+            {submitting ? "Đang chuyển VNPay…" : "Thanh toán qua VNPay"}
+          </button>
+          <button
+            type="submit"
+            name="payment"
+            value="simulation"
+            disabled={busy || hasChanges}
+            className="gallery-action gallery-action-muted mt-2 min-h-12 w-full disabled:opacity-60"
+          >
+            {submitting ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
+          </button>
+        </>
+      ) : (
         <button
           type="submit"
           name="payment"
-          value="vnpay"
+          value="simulation"
           disabled={busy || hasChanges}
-          className="gallery-action gallery-action-muted mt-2 min-h-12 w-full disabled:opacity-60"
+          className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60"
         >
-          Thanh toán qua VNPay
+          {submitting ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
         </button>
       )}
     </form>

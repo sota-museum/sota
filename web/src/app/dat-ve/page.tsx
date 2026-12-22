@@ -23,9 +23,17 @@ import {
   museumFromApi,
   resolveInitialMuseumSlug,
 } from "@/lib/booking-utils"
-import { getWashingtonDate, museumVisits } from "@/lib/museum-visit"
+import { museumVisits } from "@/lib/museum-visit"
 import { randomCode } from "@/lib/utils"
 import { getVietnamDate, getVisitSchedule } from "@/lib/visit-schedule"
+import {
+  isSandboxPaymentUrl,
+  readTicketVnpayDraft,
+  saveTicketVnpayDraft,
+  ticketFingerprint,
+  ticketVnpayResultHref,
+  vnpayOrderId,
+} from "@/lib/vnpay-checkout"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Check } from "lucide-react"
 import Image from "next/image"
@@ -251,7 +259,10 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
     go(2)
   }
 
-  async function confirm() {
+  const vnpayAvailable =
+    usesApi && total > 0 && process.env.NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED === "true"
+
+  async function confirm(mode: "simulation" | "vnpay" = "simulation") {
     if (step !== 2 || !visit || !slot || !totalTickets || bookingLock.current) return
     if (!getVisitSchedule(museumPolicy, date, new Date()).slots.includes(slot)) {
       setError("Khung giờ này đã qua hoặc bảo tàng đóng cửa. Vui lòng quay lại để chọn lịch khác.")
@@ -262,6 +273,39 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
     setSubmitting(true)
     setError("")
     try {
+      if (mode === "vnpay" && museumId && usesApi && total > 0) {
+        const items = selectedTiers.map(({ id }) => ({
+          ticket_type_id: id,
+          quantity: quantities[id],
+        }))
+        const fingerprint = ticketFingerprint({
+          museumId,
+          date,
+          slot,
+          items: items.map((item) => ({ id: item.ticket_type_id, qty: item.quantity })),
+          total,
+        })
+        const draft = readTicketVnpayDraft()
+        if (draft?.fingerprint === fingerprint) {
+          window.location.assign(ticketVnpayResultHref(draft.orderId))
+          return
+        }
+        const { data } = await api.ticketOrders.startVnpay({
+          museum_id: museumId,
+          visit_date: date,
+          time_slot: slot,
+          items,
+          expected_total: total.toFixed(2),
+        })
+        const orderId = vnpayOrderId(data.order_id)
+        if (!orderId || !isSandboxPaymentUrl(data.payment_url)) {
+          throw new Error("Không thể mở liên kết thanh toán VNPay.")
+        }
+        saveTicketVnpayDraft({ fingerprint, orderId })
+        clearBookingDraft()
+        window.location.assign(data.payment_url)
+        return
+      }
       if (museumId && usesApi) {
         const { data } = await api.ticketOrders.create({
           museum_id: museumId,
@@ -316,11 +360,27 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
           slot,
           quantities: Object.fromEntries(selectedTiers.map(({ id }) => [id, quantities[id]])),
         })
-        setError("Hãy đăng nhập để xác nhận vé.")
+        setError(
+          mode === "vnpay" ? "Hãy đăng nhập để thanh toán vé." : "Hãy đăng nhập để xác nhận vé."
+        )
+      } else if (cause instanceof ApiClientError && cause.code === "price_changed") {
+        setError("Giá vé vừa thay đổi. Vui lòng kiểm tra lại bảng vé.")
+        setPriceList(undefined)
+        setPriceRequest((value) => value + 1)
+      } else if (cause instanceof ApiClientError && cause.code === "vnpay_unavailable") {
+        setError(
+          "Cổng thanh toán VNPay hiện tạm gián đoạn. Bạn có thể chọn xác nhận đặt vé trực tiếp."
+        )
       } else if (cause instanceof ApiClientError && cause.code === "ticket_type_unavailable") {
         setError("Loại vé đã chọn hiện không còn mở bán. Vui lòng tải lại bảng vé.")
       } else if (cause instanceof ApiClientError && cause.code === "invalid_visit_date") {
         setError("Ngày tham quan không còn hợp lệ. Vui lòng chọn ngày khác.")
+      } else if (
+        cause instanceof Error &&
+        !(cause instanceof TypeError) &&
+        /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(cause.message)
+      ) {
+        setError(cause.message)
       } else {
         setError("Chưa thể xác nhận vé. Vui lòng thử lại.")
       }
@@ -399,9 +459,15 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
           }
         : step === 2
           ? {
-              label: submitting ? "Đang cấp vé…" : "Hoàn tất đặt vé",
+              label: vnpayAvailable
+                ? submitting
+                  ? "Đang chuyển VNPay…"
+                  : "Thanh toán qua VNPay"
+                : submitting
+                  ? "Đang cấp vé…"
+                  : "Hoàn tất đặt vé",
               disabled: !totalTickets || submitting || !validSlot,
-              onClick: confirm,
+              onClick: () => confirm(vnpayAvailable ? "vnpay" : "simulation"),
             }
           : undefined
 
@@ -533,6 +599,8 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
                     totalTickets={totalTickets}
                     error={error}
                     scheduleValid={Boolean(validSlot)}
+                    vnpayAvailable={vnpayAvailable}
+                    total={total}
                     formatTicketPrice={formatTicketPrice}
                     onChangeQuantity={(id, nextQty) => {
                       const others = totalTickets - (quantities[id] ?? 0)
@@ -542,7 +610,8 @@ function BookingFlow({ initialMuseum, resume }: { initialMuseum: string; resume:
                       })
                     }}
                     onBack={() => go(1)}
-                    onConfirm={confirm}
+                    onConfirm={() => confirm("simulation")}
+                    onConfirmVnpay={() => confirm("vnpay")}
                   />
                 )}
 

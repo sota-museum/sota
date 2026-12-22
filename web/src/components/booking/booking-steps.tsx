@@ -309,10 +309,13 @@ export function TierStep({
   totalTickets,
   error,
   scheduleValid = true,
+  vnpayAvailable = false,
+  total = 0,
   formatTicketPrice,
   onChangeQuantity,
   onBack,
   onConfirm,
+  onConfirmVnpay,
 }: {
   tiers: BookingTier[]
   quantities: Record<string, number>
@@ -321,11 +324,15 @@ export function TierStep({
   totalTickets: number
   error: string
   scheduleValid?: boolean
+  vnpayAvailable?: boolean
+  total?: number
   formatTicketPrice: (price: number, live: boolean) => string
   onChangeQuantity: (id: string, nextQty: number) => void
   onBack: () => void
   onConfirm: () => void
+  onConfirmVnpay?: () => void
 }) {
+  const showVnpay = Boolean(vnpayAvailable && total > 0 && onConfirmVnpay)
   return (
     <div>
       <ul className="divide-y divide-[#e5e5e5] border-y border-[#e5e5e5]">
@@ -373,6 +380,28 @@ export function TierStep({
           ? `Mỗi lượt đặt tối đa ${MAX_TICKETS_PER_ORDER} vé. Đoàn đông hơn vui lòng đặt thêm lượt khác.`
           : `Đã chọn ${totalTickets} vé.`}
       </p>
+
+      {showVnpay && (
+        <div className="mt-5 border border-[#d7d7d7] bg-[#fafafa] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
+            Phương thức thanh toán
+          </p>
+          <div className="mt-2.5 flex items-center gap-3">
+            <span className="inline-flex shrink-0 items-center bg-[#08162b] px-2.5 py-1 font-mono text-[11px] font-bold tracking-wider text-[#d4af37]">
+              VNPAY
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-black">
+                Cổng thanh toán VNPay · QR Pay · ATM nội địa · Visa / Mastercard
+              </p>
+              <p className="mt-0.5 text-xs text-stone-500">
+                Xác thực HMAC-SHA512 · Phiên thanh toán giữ trong 15 phút
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <p className="mt-4 text-[13px] text-stone-500">
         {hasMuseumId
           ? "Vé điện tử kèm mã QR được phát hành ngay sau khi xác nhận."
@@ -412,15 +441,37 @@ export function TierStep({
           Quay lại
         </button>
 
-        <button
-          type="button"
-          disabled={!totalTickets || submitting || !scheduleValid}
-          onClick={onConfirm}
-          className="gallery-action sota-bk-btn-primary"
-        >
-          <span>{submitting ? "Đang phát hành vé…" : "Xác nhận đặt vé"}</span>
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </button>
+        {showVnpay ? (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={!totalTickets || submitting || !scheduleValid}
+              onClick={onConfirm}
+              className="gallery-action gallery-action-muted sota-bk-btn-secondary"
+            >
+              {submitting ? "Đang xử lý…" : "Xác nhận đặt vé"}
+            </button>
+            <button
+              type="button"
+              disabled={!totalTickets || submitting || !scheduleValid}
+              onClick={onConfirmVnpay}
+              className="gallery-action sota-bk-btn-primary"
+            >
+              <span>{submitting ? "Đang chuyển VNPay…" : "Thanh toán qua VNPay"}</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={!totalTickets || submitting || !scheduleValid}
+            onClick={onConfirm}
+            className="gallery-action sota-bk-btn-primary"
+          >
+            <span>{submitting ? "Đang phát hành vé…" : "Xác nhận đặt vé"}</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </div>
   )

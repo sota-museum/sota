@@ -177,7 +177,14 @@ export const api = {
         true
       ),
     get: (id: string) =>
-      request<ApiResponse<import("./types").TicketOrder>>(`/ticket-orders/${id}`, {}, true),
+      request<
+        ApiResponse<
+          import("./types").TicketOrder & {
+            order?: import("./types").TicketOrder
+            invoice?: import("./types").TicketInvoice | null
+          }
+        >
+      >(`/ticket-orders/${id}`, {}, true),
     create: (body: import("./types").TicketOrderRequest) =>
       request<
         ApiResponse<{
@@ -190,6 +197,21 @@ export const api = {
           method: "POST",
           body: JSON.stringify(body),
         },
+        true
+      ),
+    startVnpay: (body: import("./types").TicketOrderRequest & { expected_total: string }) =>
+      request<ApiResponse<{ order_id: string; payment_url: string }>>(
+        "/ticket-orders/vnpay-checkout",
+        {
+          method: "POST",
+          body: JSON.stringify(body),
+        },
+        true
+      ),
+    vnpayLink: (orderId: string) =>
+      request<ApiResponse<{ payment_url: string }>>(
+        `/ticket-orders/${orderId}/vnpay-link`,
+        {},
         true
       ),
     cancel: (id: string) => request<void>(`/ticket-orders/${id}/cancel`, { method: "POST" }, true),

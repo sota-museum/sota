@@ -20,6 +20,8 @@ vi.mock("next/navigation", () => ({
 const museumsListMock = vi.fn()
 const ticketTypesMock = vi.fn()
 const ticketOrderCreateMock = vi.fn()
+const ticketOrderStartVnpayMock = vi.fn()
+const ticketOrderVnpayLinkMock = vi.fn()
 
 vi.mock("next/image", () => ({
   default: ({ alt }: { alt?: string }) => <span role="img" aria-label={alt ?? "museum"} />,
@@ -60,6 +62,8 @@ vi.mock("@/lib/api/client", async () => {
       },
       ticketOrders: {
         create: (...args: unknown[]) => ticketOrderCreateMock(...args),
+        startVnpay: (...args: unknown[]) => ticketOrderStartVnpayMock(...args),
+        vnpayLink: (...args: unknown[]) => ticketOrderVnpayLinkMock(...args),
       },
     },
   }
@@ -330,5 +334,76 @@ describe("DatVePage end-to-end flow", () => {
     expect(await screen.findByText("Vé điện tử đã sẵn sàng.")).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem("sota_tickets") ?? "[]")).toHaveLength(1)
     expect(ticketOrderCreateMock).not.toHaveBeenCalled()
+  })
+
+  it("offers VNPay checkout for paid API ticket tiers and hides it for free tickets", async () => {
+    vi.stubEnv("NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED", "true")
+    try {
+      museumsListMock.mockResolvedValue({
+        data: [
+          {
+            id: "museum-1",
+            slug: "national-museum-of-natural-history",
+            name: "National Museum of Natural History",
+          },
+        ],
+      })
+      ticketTypesMock.mockResolvedValue({
+        data: [{ id: "tier-1", name: "Vé tiêu chuẩn", price: "80000.00", is_available: true }],
+      })
+      ticketOrderStartVnpayMock.mockResolvedValue({
+        data: {
+          order_id: "ec90895e-efa1-4f6a-8f88-63c340e4de61",
+          payment_url: "https://invalid.example/pay",
+        },
+      })
+      window.history.replaceState({}, "", "/dat-ve?museum=lich-su-tu-nhien")
+      render(<DatVePage />)
+      const advance = within(screen.getByRole("complementary")).getByRole("button", {
+        name: "Chọn ngày và giờ",
+      })
+      await waitFor(() => expect(advance).toBeEnabled())
+      fireEvent.click(advance)
+      await chooseVisitDate()
+      expect(await screen.findByText("Phương thức thanh toán")).toBeInTheDocument()
+      const vnpayButtons = screen.getAllByRole("button", { name: "Thanh toán qua VNPay" })
+      expect(screen.getByRole("button", { name: "Xác nhận đặt vé" })).toBeEnabled()
+      fireEvent.click(vnpayButtons[0])
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Không thể mở liên kết thanh toán VNPay"
+      )
+      expect(ticketOrderStartVnpayMock).toHaveBeenCalledWith({
+        museum_id: "museum-1",
+        visit_date: "2026-12-21",
+        time_slot: "11:00-13:00",
+        items: [{ ticket_type_id: "tier-1", quantity: 1 }],
+        expected_total: "80000.00",
+      })
+      expect(ticketOrderCreateMock).not.toHaveBeenCalled()
+
+      // Free tickets must not display VNPay checkout
+      cleanup()
+      render(
+        <TierStep
+          tiers={[{ id: "free-1", name: "Vé miễn phí", price: 0 }]}
+          quantities={{ "free-1": 1 }}
+          hasMuseumId
+          submitting={false}
+          totalTickets={1}
+          error=""
+          vnpayAvailable
+          total={0}
+          formatTicketPrice={() => "Miễn phí"}
+          onChangeQuantity={vi.fn()}
+          onBack={vi.fn()}
+          onConfirm={vi.fn()}
+          onConfirmVnpay={vi.fn()}
+        />
+      )
+      expect(screen.queryByRole("button", { name: "Thanh toán qua VNPay" })).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Xác nhận đặt vé" })).toBeEnabled()
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 })
