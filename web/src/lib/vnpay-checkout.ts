@@ -91,11 +91,16 @@ export function ticketVnpayResultHref(orderId: string) {
   return `${TICKET_RETURN_PATH}?order=${encodeURIComponent(orderId)}`
 }
 
+const SANDBOX_PAYMENT_ORIGINS = new Set([
+  "https://sandbox.vnpayment.vn",
+  "https://sandbox.vnpaytest.vn",
+])
+
 export function isSandboxPaymentUrl(value: string) {
   try {
     const url = new URL(value)
     return (
-      url.origin === "https://sandbox.vnpayment.vn" &&
+      SANDBOX_PAYMENT_ORIGINS.has(url.origin) &&
       url.pathname === "/paymentv2/vpcpay.html" &&
       !url.username &&
       !url.password

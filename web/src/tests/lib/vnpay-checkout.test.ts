@@ -20,11 +20,17 @@ it("normalizes a provider reference and builds a local status link", () => {
   expect(vnpayResultHref(id)).toBe(`/gio-hang/ket-qua-vnpay?order=${id}`)
 })
 
-it("restricts navigation to the sandbox payment endpoint", () => {
+it("restricts navigation to official sandbox payment endpoints", () => {
   expect(
     isSandboxPaymentUrl("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=123")
   ).toBe(true)
+  expect(
+    isSandboxPaymentUrl("https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?vnp_Amount=123")
+  ).toBe(true)
   expect(isSandboxPaymentUrl("https://sandbox.vnpayment.vn.example/paymentv2/vpcpay.html")).toBe(
+    false
+  )
+  expect(isSandboxPaymentUrl("https://sandbox.vnpaytest.vn.example/paymentv2/vpcpay.html")).toBe(
     false
   )
   expect(isSandboxPaymentUrl("https://sandbox.vnpayment.vn/other")).toBe(false)
