@@ -92,6 +92,7 @@ test("finds Vietnamese museum names and recovers an unavailable collection in pl
 
   await search.fill("chao shao")
   await card.click()
+  await expect(page).toHaveURL(new RegExp(`/cua-hang/${postcardId}`))
   await expect(page.getByRole("heading", { level: 1, name: postcard.name })).toBeVisible()
   await expect(page.locator(".sota-shop-detail .gallery-kicker").first()).toHaveText("Bưu thiếp")
 })
